@@ -6,11 +6,13 @@ import {useOnlineStatus} from '../hooks/useOnlineStatus';
 
 interface PWAInstallButtonProps {
   variant?: 'compact' | 'full';
+  mobileIconOnly?: boolean;
   className?: string;
 }
 
 export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   variant = 'compact',
+  mobileIconOnly = false,
   className = '',
 }) => {
   const {isInstallable, isInstalled, isIOS, install} = usePWAInstall();
@@ -46,7 +48,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   const buttonClasses =
     variant === 'full'
       ? `inline-flex w-full min-h-[40px] items-center justify-center gap-2 rounded-lg border-[1.5px] border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 text-sm font-semibold text-[var(--accent-ink)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white whitespace-nowrap cursor-pointer ${className}`
-      : `inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border-[1.5px] border-[var(--accent)]/45 bg-[var(--accent-soft)] px-2.5 text-xs font-semibold text-[var(--accent-ink)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white whitespace-nowrap shrink-0 cursor-pointer sm:px-3 ${className}`;
+      : mobileIconOnly
+        ? `inline-flex h-[38px] w-[38px] items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-[var(--accent)]/45 bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-ink)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white whitespace-nowrap shrink-0 cursor-pointer sm:w-auto sm:px-3 ${className}`
+        : `inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border-[1.5px] border-[var(--accent)]/45 bg-[var(--accent-soft)] px-2.5 text-xs font-semibold text-[var(--accent-ink)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white whitespace-nowrap shrink-0 cursor-pointer sm:px-3 ${className}`;
 
   const modalNode =
     guideMode && typeof document !== 'undefined'
@@ -165,8 +169,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           </>
         ) : (
           <>
-            <Download className="h-3.5 w-3.5 shrink-0" />
-            <span className="sm:hidden">Install</span>
+            <Download className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" />
+            {!mobileIconOnly && <span className="sm:hidden">Install</span>}
             <span className="hidden sm:inline">Install App</span>
           </>
         )}

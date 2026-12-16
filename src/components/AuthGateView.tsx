@@ -14,6 +14,7 @@ import {
   LogIn,
   Map as MapIcon,
   MapPin,
+  Menu,
   MessageCircle,
   Moon,
   Search,
@@ -24,6 +25,7 @@ import {
   UserCheck,
   UserPlus,
   Users,
+  X,
 } from 'lucide-react';
 import {
   CATEGORY_LIST,
@@ -135,6 +137,7 @@ export const AuthGateView: React.FC<Props> = ({
   const [navSection, setNavSection] = useState<NavSection>('dashboard');
   const [adminPortalTab, setAdminPortalTab] = useState<AdminPortalTab>('admin_masuk');
   const [cornerMenuOpen, setCornerMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [authError, setAuthError] = useState('');
 
   // Public Job Filter State (Kabupaten Banjarnegara scope)
@@ -347,6 +350,7 @@ export const AuthGateView: React.FC<Props> = ({
     setNavSection(section);
     setAuthError('');
     setCornerMenuOpen(false);
+    setMobileNavOpen(false);
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
@@ -355,12 +359,15 @@ export const AuthGateView: React.FC<Props> = ({
     setAdminPortalTab(tab);
     setAuthError('');
     setCornerMenuOpen(false);
+    setMobileNavOpen(false);
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
   const focusCitizenLogin = () => {
     setNavSection('masuk');
     setAuthError('');
+    setCornerMenuOpen(false);
+    setMobileNavOpen(false);
     window.scrollTo({top: 0, behavior: 'smooth'});
     window.setTimeout(() => {
       loginInputRef.current?.focus();
@@ -1087,15 +1094,15 @@ export const AuthGateView: React.FC<Props> = ({
     activeTab: CitizenAuthTab,
     onTabChange: (t: CitizenAuthTab) => void,
   ) => (
-    <section className="bi-card bi-enter p-5 sm:p-7">
+    <section className="bi-card bi-enter min-w-0 p-4 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
+        <div className="flex min-w-0 items-start gap-3">
           <SidakerjaLogo variant="auth" showWordmark={false} className="mt-0.5" />
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
               Portal Warga &amp; Mitra Usaha
             </p>
-            <h2 className="mt-1 font-display text-2xl font-bold text-[var(--ink-primary)]">
+            <h2 className="mt-1 font-display text-xl font-bold text-[var(--ink-primary)] sm:text-2xl">
               {activeTab === 'masuk' ? 'Masuk ke Akun Anda' : 'Daftar Warga / Mitra Desa'}
             </h2>
             <p className="mt-1 max-w-[60ch] text-xs leading-relaxed text-[var(--ink-secondary)]">
@@ -1122,7 +1129,7 @@ export const AuthGateView: React.FC<Props> = ({
             onTabChange('masuk');
             setAuthError('');
           }}
-          className={`min-h-[40px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+          className={`min-h-[40px] truncate rounded-md px-2 text-[11px] font-semibold transition whitespace-nowrap sm:px-3 sm:text-xs ${
             activeTab === 'masuk'
               ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
               : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -1136,7 +1143,7 @@ export const AuthGateView: React.FC<Props> = ({
             onTabChange('daftar');
             setAuthError('');
           }}
-          className={`min-h-[40px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+          className={`min-h-[40px] truncate rounded-md px-2 text-[11px] font-semibold transition whitespace-nowrap sm:px-3 sm:text-xs ${
             activeTab === 'daftar'
               ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
               : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -1161,13 +1168,13 @@ export const AuthGateView: React.FC<Props> = ({
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
-      {/* Clean Top Sticky Header with clear navigation to Beranda, Peta Desa, and Buku Panduan */}
-      <header className="sticky top-0 z-[100] border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6">
+      {/* Clean Top Sticky Header with adaptive Android/mobile layout */}
+      <header className="sticky top-0 z-[100] w-full border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-2 px-3 sm:h-16 sm:gap-6 sm:px-6">
           <button
             type="button"
             onClick={() => switchSection('dashboard')}
-            className="flex min-w-0 shrink-0 items-center text-left"
+            className="flex min-w-0 shrink items-center text-left"
           >
             <SidakerjaLogo variant="navbar" subtitle="Kabupaten Banjarnegara" />
           </button>
@@ -1213,20 +1220,7 @@ export const AuthGateView: React.FC<Props> = ({
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => switchSection('panduan')}
-              aria-label="Buka Buku Panduan"
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border-[1.5px] px-2.5 text-xs font-semibold transition whitespace-nowrap md:hidden ${
-                navSection === 'panduan'
-                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                  : 'border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>Panduan</span>
-            </button>
-            <PWAInstallButton variant="compact" />
+            <PWAInstallButton variant="compact" mobileIconOnly />
             <button
               type="button"
               onClick={onToggleTheme}
@@ -1245,15 +1239,14 @@ export const AuthGateView: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => switchSection('daftar')}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border-[1.5px] px-2.5 text-xs font-semibold transition whitespace-nowrap sm:px-3.5 ${
+              className={`hidden min-h-[38px] items-center gap-1.5 rounded-lg border-[1.5px] px-3 text-xs font-semibold transition whitespace-nowrap sm:inline-flex sm:px-3.5 ${
                 navSection === 'daftar'
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                   : 'border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
               }`}
             >
               <UserPlus className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span className="sm:hidden">Daftar</span>
-              <span className="hidden sm:inline">Daftar Warga</span>
+              <span>Daftar Warga</span>
             </button>
             <button
               type="button"
@@ -1264,18 +1257,119 @@ export const AuthGateView: React.FC<Props> = ({
               <span className="sm:hidden">Masuk</span>
               <span className="hidden sm:inline">Masuk Akun</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-expanded={mobileNavOpen}
+              aria-label={mobileNavOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+              className={`inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border-[1.5px] transition md:hidden ${
+                mobileNavOpen
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
+              }`}
+            >
+              {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile / Android Navigation Drawer */}
+        {mobileNavOpen && (
+          <div className="border-t border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-3 shadow-lg md:hidden">
+            <nav aria-label="Menu navigasi seluler" className="grid grid-cols-1 gap-1.5">
+              <button
+                type="button"
+                onClick={() => switchSection('dashboard')}
+                className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-3.5 text-left text-sm font-semibold transition ${
+                  navSection === 'dashboard'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                    : 'text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Briefcase className="h-4 w-4 text-[var(--accent)]" />
+                  <span>Beranda &amp; Lowongan</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchSection('peta')}
+                className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-3.5 text-left text-sm font-semibold transition ${
+                  navSection === 'peta'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                    : 'text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <MapIcon className="h-4 w-4 text-[var(--accent)]" />
+                  <span>Peta Sebaran Banjarmangu</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchSection('panduan')}
+                className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-3.5 text-left text-sm font-semibold transition ${
+                  navSection === 'panduan'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                    : 'text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <BookOpen className="h-4 w-4 text-[var(--accent)]" />
+                  <span>Buku Panduan Lengkap</span>
+                </span>
+              </button>
+
+              <div className="my-1 grid grid-cols-2 gap-2 border-t border-[var(--border-hairline)] pt-2.5 sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => switchSection('daftar')}
+                  className="bi-btn-secondary inline-flex min-h-[42px] items-center justify-center gap-1.5 px-3 text-xs"
+                >
+                  <UserPlus className="h-4 w-4 text-[var(--accent)]" />
+                  <span>Daftar Warga</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={focusCitizenLogin}
+                  className="bi-btn-primary inline-flex min-h-[42px] items-center justify-center gap-1.5 px-3 text-xs"
+                >
+                  <LogIn className="h-4 w-4" />
+                  <span>Masuk Akun</span>
+                </button>
+              </div>
+
+              <div className="mt-1 grid grid-cols-2 gap-2 border-t border-[var(--border-hairline)] pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => openAdminPortal('admin_masuk')}
+                  className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 text-xs font-semibold text-[var(--ink-primary)]"
+                >
+                  <UserCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <span>Admin Desa</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAdminPortal('superadmin')}
+                  className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 text-xs font-semibold text-[var(--ink-primary)]"
+                >
+                  <Shield className="h-3.5 w-3.5 text-[var(--ink-primary)]" />
+                  <span>Superadmin</span>
+                </button>
+              </div>
+            </nav>
+          </div>
+        )}
       </header>
 
       <main
-        className={`mx-auto flex w-full flex-1 flex-col justify-between px-4 py-8 sm:px-6 ${
+        className={`mx-auto flex w-full min-w-0 flex-1 flex-col justify-between px-3 py-5 sm:px-6 sm:py-8 ${
           navSection === 'peta' ? 'max-w-[1440px]' : 'max-w-[1280px]'
         }`}
       >
         {/* VIEW 1: DASHBOARD UTAMA (Pure Information + Analytics Funnel + Job Listings) */}
         {navSection === 'dashboard' && (
-          <div className="space-y-12">
+          <div className="min-w-0 space-y-8 sm:space-y-12">
             {/* Top Hero with Kabupaten Banjarnegara GeoJSON Map Backdrop */}
             <BanjarnegaraImpactMap
               variant="hero-backdrop"
@@ -1285,47 +1379,47 @@ export const AuthGateView: React.FC<Props> = ({
                 <>
                   <div>
                     <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-                      <BarChart3 className="h-3.5 w-3.5" />
+                      <BarChart3 className="h-3.5 w-3.5 shrink-0" />
                       <span>{siteSettings.heroBadgeText}</span>
                     </p>
-                    <h1 className="mt-3 font-display text-[clamp(1.85rem,3.5vw,2.65rem)] font-bold leading-[1.15] text-[var(--ink-primary)]">
+                    <h1 className="mt-3 font-display text-[clamp(1.65rem,5vw,2.65rem)] font-bold leading-[1.15] text-[var(--ink-primary)]">
                       {siteSettings.heroHeadline}
                     </h1>
-                    <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+                    <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
                       {siteSettings.heroSubtitle}
                     </p>
                   </div>
 
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <div className="mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                     <a
                       href="#bursa-lowongan"
-                      className="bi-btn-primary inline-flex min-h-[44px] items-center gap-2 px-5 text-xs whitespace-nowrap"
+                      className="bi-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-4 text-xs whitespace-nowrap sm:w-auto sm:px-5"
                     >
-                      <Briefcase className="h-4 w-4" />
+                      <Briefcase className="h-4 w-4 shrink-0" />
                       <span>Lihat Lowongan Terbuka ({openJobsPreview.length})</span>
                     </a>
                     <button
                       type="button"
                       onClick={() => switchSection('daftar')}
-                      className="bi-btn-secondary inline-flex min-h-[44px] items-center gap-2 px-4 text-xs whitespace-nowrap"
+                      className="bi-btn-secondary inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-4 text-xs whitespace-nowrap sm:w-auto"
                     >
-                      <UserPlus className="h-4 w-4 text-[var(--accent)]" />
+                      <UserPlus className="h-4 w-4 shrink-0 text-[var(--accent)]" />
                       <span>Daftar Pencari Kerja / Mitra</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => switchSection('peta')}
-                      className="bi-btn-secondary inline-flex min-h-[44px] items-center gap-2 px-4 text-xs whitespace-nowrap"
+                      className="bi-btn-secondary inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-4 text-xs whitespace-nowrap sm:w-auto"
                     >
-                      <MapIcon className="h-4 w-4 text-[var(--accent)]" />
+                      <MapIcon className="h-4 w-4 shrink-0 text-[var(--accent)]" />
                       <span>Peta Akurasi &amp; Sebaran Desa</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => switchSection('panduan')}
-                      className="bi-btn-secondary inline-flex min-h-[44px] items-center gap-2 px-4 text-xs whitespace-nowrap"
+                      className="bi-btn-secondary inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-4 text-xs whitespace-nowrap sm:w-auto"
                     >
-                      <BookOpen className="h-4 w-4 text-[var(--accent)]" />
+                      <BookOpen className="h-4 w-4 shrink-0 text-[var(--accent)]" />
                       <span>Buku Panduan</span>
                     </button>
                   </div>
@@ -1336,9 +1430,9 @@ export const AuthGateView: React.FC<Props> = ({
             {/* Live KPI Strip (Skala Kabupaten Banjarnegara) */}
             <section
               aria-label="Ringkasan Data Ketenagakerjaan Kabupaten Banjarnegara"
-              className="grid grid-cols-2 gap-4 lg:grid-cols-4"
+              className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
             >
-              <div className="bi-card bi-enter p-5" style={{animationDelay: '60ms'}}>
+              <div className="bi-card bi-enter p-3.5 sm:p-5" style={{animationDelay: '60ms'}}>
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-medium text-[var(--ink-secondary)]">
                     Lowongan Aktif
@@ -1353,12 +1447,12 @@ export const AuthGateView: React.FC<Props> = ({
                 </p>
               </div>
 
-              <div className="bi-card bi-enter p-5" style={{animationDelay: '120ms'}}>
-                <div className="flex items-center justify-between">
+              <div className="bi-card bi-enter p-3.5 sm:p-5" style={{animationDelay: '120ms'}}>
+                <div className="flex items-center justify-between gap-1">
                   <p className="text-xs font-medium text-[var(--ink-secondary)]">
                     Menganggur / Siap Kerja
                   </p>
-                  <Users className="h-4 w-4 text-[#D97706]" />
+                  <Users className="h-4 w-4 shrink-0 text-[#D97706]" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-bold text-[#D97706] tabular-nums sm:text-3xl">
                   {banjarnegaraImpact.kabupaten.readyCount}
@@ -1368,12 +1462,12 @@ export const AuthGateView: React.FC<Props> = ({
                 </p>
               </div>
 
-              <div className="bi-card bi-enter p-5" style={{animationDelay: '180ms'}}>
-                <div className="flex items-center justify-between">
+              <div className="bi-card bi-enter p-3.5 sm:p-5" style={{animationDelay: '180ms'}}>
+                <div className="flex items-center justify-between gap-1">
                   <p className="text-xs font-medium text-[var(--ink-secondary)]">
                     Sudah Bekerja (Terserap)
                   </p>
-                  <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A]" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-bold text-[#16A34A] tabular-nums sm:text-3xl">
                   {banjarnegaraImpact.kabupaten.workingCount}
@@ -1383,12 +1477,12 @@ export const AuthGateView: React.FC<Props> = ({
                 </p>
               </div>
 
-              <div className="bi-card bi-enter p-5" style={{animationDelay: '240ms'}}>
-                <div className="flex items-center justify-between">
+              <div className="bi-card bi-enter p-3.5 sm:p-5" style={{animationDelay: '240ms'}}>
+                <div className="flex items-center justify-between gap-1">
                   <p className="text-xs font-medium text-[var(--ink-secondary)]">
                     Wilayah Terhubung
                   </p>
-                  <MapPin className="h-4 w-4 text-[var(--ink-secondary)]" />
+                  <MapPin className="h-4 w-4 shrink-0 text-[var(--ink-secondary)]" />
                 </div>
                 <p className="mt-2 font-mono text-2xl font-bold text-[var(--ink-primary)] tabular-nums sm:text-3xl">
                   {BANJARNEGARA_VILLAGES.length}
@@ -1703,16 +1797,16 @@ export const AuthGateView: React.FC<Props> = ({
 
         {/* VIEW 4: DEDICATED PORTAL PENGELOLA (Admin Desa & Superadmin) */}
         {navSection === 'portal_admin' && (
-          <div className="mx-auto w-full max-w-2xl space-y-5">
-            <section className="bi-card bi-enter p-5 sm:p-7">
+          <div className="mx-auto w-full min-w-0 max-w-2xl space-y-5">
+            <section className="bi-card bi-enter min-w-0 p-4 sm:p-7">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
+                <div className="flex min-w-0 items-start gap-3">
                   <SidakerjaLogo variant="auth" showWordmark={false} className="mt-0.5" />
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
                       Akses Khusus Perangkat &amp; Pengelola Wilayah
                     </p>
-                    <h2 className="mt-1 font-display text-2xl font-bold text-[var(--ink-primary)]">
+                    <h2 className="mt-1 font-display text-xl font-bold text-[var(--ink-primary)] sm:text-2xl">
                       {adminPortalTab === 'admin_masuk'
                         ? 'Masuk Portal Admin Desa'
                         : adminPortalTab === 'daftar_admin'
@@ -1732,7 +1826,7 @@ export const AuthGateView: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => switchSection('dashboard')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline whitespace-nowrap"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Dashboard Utama</span>
@@ -1746,7 +1840,7 @@ export const AuthGateView: React.FC<Props> = ({
                     setAdminPortalTab('admin_masuk');
                     setAuthError('');
                   }}
-                  className={`min-h-[40px] rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
+                  className={`min-h-[40px] truncate rounded-md px-1.5 text-[11px] font-semibold transition whitespace-nowrap sm:px-2 sm:text-xs ${
                     adminPortalTab === 'admin_masuk'
                       ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -1760,7 +1854,7 @@ export const AuthGateView: React.FC<Props> = ({
                     setAdminPortalTab('daftar_admin');
                     setAuthError('');
                   }}
-                  className={`min-h-[40px] rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
+                  className={`min-h-[40px] truncate rounded-md px-1.5 text-[11px] font-semibold transition whitespace-nowrap sm:px-2 sm:text-xs ${
                     adminPortalTab === 'daftar_admin'
                       ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -1774,7 +1868,7 @@ export const AuthGateView: React.FC<Props> = ({
                     setAdminPortalTab('superadmin');
                     setAuthError('');
                   }}
-                  className={`min-h-[40px] rounded-md px-2 text-xs font-semibold transition whitespace-nowrap ${
+                  className={`min-h-[40px] truncate rounded-md px-1.5 text-[11px] font-semibold transition whitespace-nowrap sm:px-2 sm:text-xs ${
                     adminPortalTab === 'superadmin'
                       ? 'bg-[#1A1A1A] text-white shadow-xs dark:bg-[var(--accent)]'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -1886,7 +1980,7 @@ export const AuthGateView: React.FC<Props> = ({
               {adminPortalTab === 'daftar_admin' && (
                 <form onSubmit={handleRegisterAdminSubmit} className="mt-5 space-y-3.5">
                   <div className="rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3.5 text-xs text-[var(--ink-primary)]">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold">
                         Registrasi Admin Desa (Terkunci Wilayah)
                       </span>
@@ -2166,9 +2260,9 @@ export const AuthGateView: React.FC<Props> = ({
       </main>
 
       {/* Discreet Bottom-Right Corner Cluster: Portal Admin + Bantuan WhatsApp */}
-      <div className="fixed bottom-5 right-5 z-[300] flex flex-col items-end gap-2">
+      <div className="fixed bottom-3 right-3 z-[300] flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 sm:bottom-5 sm:right-5">
         {cornerMenuOpen && (
-          <div className="bi-card w-56 p-1.5 shadow-xl">
+          <div className="bi-card w-56 max-w-[calc(100vw-1.5rem)] p-1.5 shadow-xl">
             <button
               type="button"
               onClick={() => openAdminPortal('admin_masuk')}

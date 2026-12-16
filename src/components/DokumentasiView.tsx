@@ -177,9 +177,9 @@ export const DokumentasiView: React.FC<Props> = ({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-6 sm:space-y-8">
       {/* Top Documentation Header */}
-      <section className="bi-card bi-enter p-5 sm:p-7">
+      <section className="bi-card bi-enter min-w-0 p-4 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -190,38 +190,39 @@ export const DokumentasiView: React.FC<Props> = ({
             <span>Kembali ke Halaman Utama</span>
           </button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-lg bg-[var(--surface-subtle)] p-1">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="grid w-full grid-cols-2 items-center gap-1 rounded-lg bg-[var(--surface-subtle)] p-1 sm:flex sm:w-auto">
               <button
                 type="button"
                 onClick={() => setReaderMode('interaktif')}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 truncate rounded-md px-2.5 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
                   readerMode === 'interaktif'
                     ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
-                <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
                 <span>Panduan Web</span>
               </button>
               <button
                 type="button"
                 onClick={() => setReaderMode('pdf')}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 truncate rounded-md px-2.5 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
                   readerMode === 'pdf'
                     ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
-                <FileText className="h-3.5 w-3.5 text-[var(--accent)]" />
-                <span>Dokumen PDF (33 Hal.)</span>
+                <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                <span className="sm:hidden">PDF (33 Hal.)</span>
+                <span className="hidden sm:inline">Dokumen PDF (33 Hal.)</span>
               </button>
             </div>
 
             <a
               href={PANDUAN_PDF_URL}
               download="Buku-Panduan-Lengkap-SIDAKERJA.pdf"
-              className="bi-btn-primary inline-flex min-h-[40px] items-center gap-1.5 px-3.5 text-xs whitespace-nowrap"
+              className="bi-btn-primary inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 px-3.5 text-xs whitespace-nowrap sm:w-auto"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Unduh PDF</span>
@@ -462,9 +463,9 @@ export const DokumentasiView: React.FC<Props> = ({
 
           {/* Main Documentation Content Stream */}
           <div className="min-w-0 space-y-10">
-            {/* Matriks Peran & Hak Akses Pengguna */}
+              {/* Matriks Peran & Hak Akses Pengguna */}
             {filteredRoleMatrix.length > 0 && (
-              <section id="matriks-peran" className="bi-card scroll-mt-24 p-5 sm:p-7">
+              <section id="matriks-peran" className="bi-card min-w-0 scroll-mt-24 p-4 sm:p-7">
                 <div className="border-b border-[var(--border-hairline)] pb-4">
                   <h2 className="font-display text-xl font-bold text-[var(--ink-primary)] sm:text-2xl">
                     Matriks Peran &amp; Hak Akses Pengguna
@@ -540,7 +541,7 @@ export const DokumentasiView: React.FC<Props> = ({
               <article
                 key={chapter.id}
                 id={chapter.id}
-                className="bi-card scroll-mt-24 p-5 sm:p-7"
+                className="bi-card min-w-0 scroll-mt-24 p-4 sm:p-7"
               >
                 {/* Chapter Header */}
                 <header className="border-b border-[var(--border-hairline)] pb-5">
@@ -732,9 +733,9 @@ export const DokumentasiView: React.FC<Props> = ({
             ))}
 
             {/* Referensi Akun Demo Pelatihan */}
-            <section id="akun-demo" className="bi-card scroll-mt-24 p-5 sm:p-7">
+            <section id="akun-demo" className="bi-card min-w-0 scroll-mt-24 p-4 sm:p-7">
               <div className="flex flex-col justify-between gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-center">
-                <div>
+                <div className="min-w-0">
                   <h2 className="font-display text-xl font-bold text-[var(--ink-primary)]">
                     Referensi Akun Demo untuk Pelatihan &amp; Sosialisasi
                   </h2>
@@ -746,7 +747,7 @@ export const DokumentasiView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateSection('masuk')}
-                    className="bi-btn-primary inline-flex min-h-[40px] shrink-0 items-center gap-1.5 px-4 text-xs whitespace-nowrap"
+                    className="bi-btn-primary inline-flex min-h-[40px] w-full shrink-0 items-center justify-center gap-1.5 px-4 text-xs whitespace-nowrap sm:w-auto"
                   >
                     <LogIn className="h-3.5 w-3.5" />
                     <span>Coba Masuk Akun</span>
@@ -756,9 +757,9 @@ export const DokumentasiView: React.FC<Props> = ({
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {DEMO_ACCOUNT_QUICK_GUIDE.map((demo) => (
-                  <div key={demo.username} className="bi-panel p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
+                  <div key={demo.username} className="bi-panel min-w-0 p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
                         <p className="text-xs font-semibold text-[var(--accent)]">
                           {demo.role}
                         </p>
@@ -766,7 +767,7 @@ export const DokumentasiView: React.FC<Props> = ({
                           {demo.name}
                         </p>
                       </div>
-                      <span className="font-mono text-xs font-semibold text-[var(--ink-primary)]">
+                      <span className="min-w-0 break-all font-mono text-xs font-semibold text-[var(--ink-primary)]">
                         @{demo.username}
                       </span>
                     </div>

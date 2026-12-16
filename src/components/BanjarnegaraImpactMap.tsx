@@ -761,32 +761,41 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--surface-card)]/96 via-[var(--surface-card)]/86 to-[var(--surface-card)]/45 lg:bg-gradient-to-r lg:from-[var(--surface-card)] lg:via-[var(--surface-card)]/92 lg:via-45% lg:to-transparent" />
 
         {/* Foreground Content Grid */}
-        <div className="pointer-events-none relative z-10 grid grid-cols-1 items-stretch gap-6 p-6 sm:p-8 lg:grid-cols-12">
+        <div className="pointer-events-none relative z-10 grid grid-cols-1 items-stretch gap-5 p-4 sm:gap-6 sm:p-8 lg:grid-cols-12">
           {/* Left Hero Copy & Actions */}
-          <div className="pointer-events-auto flex flex-col justify-between lg:col-span-6">
+          <div className="pointer-events-auto flex min-w-0 flex-col justify-between lg:col-span-6">
             {heroLeftContent}
           </div>
 
           {/* Right Compact Interactive Map Inspector + Type-to-Search Village */}
-          <div className="flex flex-col justify-between gap-3 lg:col-span-6 lg:items-end">
-            <div className="pointer-events-auto flex w-full max-w-lg flex-col gap-2">
+          <div className="flex min-w-0 flex-col justify-between gap-3 lg:col-span-6 lg:items-end">
+            <div className="pointer-events-auto flex w-full max-w-lg min-w-0 flex-col gap-2">
               {/* Layer Switcher & Reset */}
               <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
-                <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)]/92 p-1 backdrop-blur-md">
-                  {LAYER_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.key}
-                      type="button"
-                      onClick={() => setLayer(opt.key)}
-                      className={`min-h-[32px] rounded-md px-2.5 text-xs font-semibold transition whitespace-nowrap ${
-                        layer === opt.key
-                          ? 'bg-[var(--accent)] text-white'
-                          : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+                <div className="grid w-full grid-cols-3 items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)]/92 p-1 backdrop-blur-md sm:inline-flex sm:w-auto">
+                  {LAYER_OPTIONS.map((opt) => {
+                    const mobileLabel =
+                      opt.key === 'sebaran'
+                        ? 'Sebaran'
+                        : opt.key === 'akurasi'
+                          ? 'Akurasi'
+                          : 'Lowongan';
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => setLayer(opt.key)}
+                        className={`min-h-[34px] truncate rounded-md px-1.5 text-[11px] font-semibold transition whitespace-nowrap sm:px-2.5 sm:text-xs ${
+                          layer === opt.key
+                            ? 'bg-[var(--accent)] text-white'
+                            : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        <span className="sm:hidden">{mobileLabel}</span>
+                        <span className="hidden sm:inline">{opt.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
                 {hasFilterSelection && (
                   <button
@@ -808,8 +817,8 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
             <div className="hidden min-h-[84px] lg:block" aria-hidden="true" />
 
             {/* Compact Readout Card: Sebaran & Akurasi Manfaat */}
-            <div className="pointer-events-auto w-full max-w-lg rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)]/94 p-4 shadow-sm backdrop-blur-md">
-              <div className="flex items-start justify-between gap-3 border-b border-[var(--border-hairline)] pb-2.5">
+            <div className="pointer-events-auto w-full max-w-lg min-w-0 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)]/94 p-3.5 shadow-sm backdrop-blur-md sm:p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5 sm:gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[var(--accent)]">
                     {hoveredDesa
@@ -993,12 +1002,12 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
   );
 
   return (
-    <section className="bi-card overflow-hidden p-5 sm:p-6">
+    <section className="bi-card min-w-0 overflow-hidden p-4 sm:p-6">
       {/* Header & Controls */}
       <div className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-4 xl:flex-row xl:items-center xl:justify-between">
-        <div>
+        <div className="min-w-0">
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-            <Compass className="h-3.5 w-3.5" />
+            <Compass className="h-3.5 w-3.5 shrink-0" />
             <span>
               {isAdminSingleDesa && lockedDesaObj
                 ? `${lockedDesaObj.type} ${lockedDesaObj.name} · Kec. ${lockedDesaObj.kec}`
@@ -1012,27 +1021,36 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           {/* Type-to-search Village (Superadmin / Multi-region Portal) */}
           {portalRole !== 'admin' && renderVillageSearchBox(false)}
 
           {/* Layer Switcher */}
-          <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-1">
-            <Layers className="ml-1.5 h-3.5 w-3.5 text-[var(--ink-muted)]" />
-            {LAYER_OPTIONS.map((opt) => (
-              <button
-                key={opt.key}
-                type="button"
-                onClick={() => setLayer(opt.key)}
-                className={`min-h-[34px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
-                  layer === opt.key
-                    ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
-                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+          <div className="grid w-full grid-cols-3 items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto sm:flex-wrap">
+            <Layers className="ml-1.5 hidden h-3.5 w-3.5 text-[var(--ink-muted)] sm:inline-block" />
+            {LAYER_OPTIONS.map((opt) => {
+              const mobileLabel =
+                opt.key === 'sebaran'
+                  ? 'Sebaran'
+                  : opt.key === 'akurasi'
+                    ? 'Akurasi'
+                    : 'Lowongan';
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setLayer(opt.key)}
+                  className={`min-h-[34px] truncate rounded-md px-2 text-[11px] font-semibold transition whitespace-nowrap sm:px-3 sm:text-xs ${
+                    layer === opt.key
+                      ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <span className="sm:hidden">{mobileLabel}</span>
+                  <span className="hidden sm:inline">{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {portalRole === 'superadmin' && scopeLevel !== 'kabupaten' && (

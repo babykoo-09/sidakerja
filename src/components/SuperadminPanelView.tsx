@@ -823,40 +823,41 @@ export const SuperadminPanelView: React.FC<Props> = ({
 
       {/* Main Content */}
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-[100] border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/95 backdrop-blur-md">
-          <div className="flex h-16 items-center justify-between gap-4 px-6">
-            <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-[100] w-full border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/95 backdrop-blur-md">
+          <div className="flex h-14 items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Buka navigasi sidebar"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] lg:hidden"
+                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] sm:h-10 sm:w-10 lg:hidden"
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div className="min-w-0">
-                <p className="truncate text-xs text-[var(--ink-muted)]">
+                <p className="truncate text-[11px] text-[var(--ink-muted)] sm:text-xs">
                   Superadmin Banjarnegara /{' '}
                   <span className="font-semibold text-[var(--ink-primary)]">
                     {SUPERADMIN_NAV_LABELS[activeSubTab]}
                   </span>
                 </p>
-                <h1 className="truncate font-display text-base font-bold text-[var(--ink-primary)] sm:text-lg">
+                <h1 className="truncate font-display text-sm font-bold text-[var(--ink-primary)] sm:text-lg">
                   {SUPERADMIN_NAV_LABELS[activeSubTab]}
                 </h1>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <PWAInstallButton variant="compact" />
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <PWAInstallButton variant="compact" mobileIconOnly />
               {activeSubTab === 'tokens' && (
                 <button
                   type="button"
                   onClick={() => setShowCreateTokenForm((v) => !v)}
-                  className="bi-btn-primary inline-flex min-h-[40px] items-center gap-1.5 px-3.5 text-xs whitespace-nowrap"
+                  className="bi-btn-primary inline-flex min-h-[38px] items-center gap-1.5 px-2.5 text-xs whitespace-nowrap sm:min-h-[40px] sm:px-3.5"
                 >
-                  <Plus className="h-4 w-4" />
-                  <span>Tambah Token Baru</span>
+                  <Plus className="h-4 w-4 shrink-0" />
+                  <span className="sm:hidden">Token</span>
+                  <span className="hidden sm:inline">Tambah Token Baru</span>
                 </button>
               )}
               {(activeSubTab === 'ringkasan' || activeSubTab === 'direktori') &&
@@ -864,7 +865,7 @@ export const SuperadminPanelView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => setScopeLevel('kabupaten')}
-                    className="bi-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 px-3 text-xs whitespace-nowrap"
+                    className="bi-btn-secondary inline-flex min-h-[38px] items-center gap-1.5 px-2.5 text-xs whitespace-nowrap sm:min-h-[40px] sm:px-3"
                   >
                     <RotateCw className="h-3.5 w-3.5 text-[var(--accent)]" />
                     <span className="hidden sm:inline">Reset ke Semua Kabupaten</span>
@@ -875,13 +876,13 @@ export const SuperadminPanelView: React.FC<Props> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1280px] space-y-6 p-6">
+        <main className="mx-auto w-full min-w-0 max-w-[1280px] space-y-6 p-3.5 sm:p-6">
           {/* TAB 1 (DEFAULT): TOKEN SELURUH ADMIN DESA (EDITABLE) */}
           {activeSubTab === 'tokens' && (
             <div className="space-y-5">
               {/* Token KPI Strip */}
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                <div className="bi-card bi-enter p-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+                <div className="bi-card bi-enter p-3.5 sm:p-4">
                   <p className="text-xs font-medium text-[var(--ink-muted)]">
                     Total Token Desa
                   </p>
@@ -892,7 +893,7 @@ export const SuperadminPanelView: React.FC<Props> = ({
                     Mencakup {tokenStats.uniqueVillages} desa/kelurahan
                   </p>
                 </div>
-                <div className="bi-card bi-enter p-4" style={{animationDelay: '60ms'}}>
+                <div className="bi-card bi-enter p-3.5 sm:p-4" style={{animationDelay: '60ms'}}>
                   <p className="text-xs font-medium text-[#16A34A]">
                     Aktif / Siap Pakai
                   </p>
@@ -903,7 +904,7 @@ export const SuperadminPanelView: React.FC<Props> = ({
                     Siap registrasi admin
                   </p>
                 </div>
-                <div className="bi-card bi-enter p-4" style={{animationDelay: '120ms'}}>
+                <div className="bi-card bi-enter p-3.5 sm:p-4" style={{animationDelay: '120ms'}}>
                   <p className="text-xs font-medium text-[var(--accent)]">
                     Sudah Terpakai
                   </p>
@@ -914,7 +915,7 @@ export const SuperadminPanelView: React.FC<Props> = ({
                     Sudah dipakai mendaftar
                   </p>
                 </div>
-                <div className="bi-card bi-enter p-4" style={{animationDelay: '180ms'}}>
+                <div className="bi-card bi-enter p-3.5 sm:p-4" style={{animationDelay: '180ms'}}>
                   <p className="text-xs font-medium text-[#DC2626]">Nonaktif</p>
                   <p className="mt-1 font-mono text-2xl font-bold text-[#DC2626] tabular-nums">
                     {tokenStats.inactive}

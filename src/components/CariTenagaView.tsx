@@ -132,9 +132,9 @@ export const CariTenagaView: React.FC<Props> = ({
 
   return (
     <div className="space-y-6">
-      <section className="bi-card bi-enter p-5 sm:p-6">
+      <section className="bi-card bi-enter min-w-0 p-4 sm:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
               Direktori Kabupaten Banjarnegara · 20 Kecamatan · 278 Desa/Kelurahan
             </p>
@@ -147,11 +147,11 @@ export const CariTenagaView: React.FC<Props> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg bg-[var(--surface-subtle)] p-1 shrink-0">
+          <div className="grid w-full grid-cols-2 items-center gap-1 rounded-lg bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto sm:shrink-0">
             <button
               type="button"
               onClick={() => setDirectoryScope('siap')}
-              className={`min-h-[38px] rounded-md px-3.5 text-xs font-semibold transition whitespace-nowrap ${
+              className={`min-h-[38px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3.5 ${
                 directoryScope === 'siap'
                   ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -162,13 +162,13 @@ export const CariTenagaView: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setDirectoryScope('semua')}
-              className={`min-h-[38px] rounded-md px-3.5 text-xs font-semibold transition whitespace-nowrap ${
+              className={`min-h-[38px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3.5 ${
                 directoryScope === 'semua'
                   ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
-              Semua Warga &amp; Mitra ({allPublicProfiles.length})
+              Semua ({allPublicProfiles.length})
             </button>
           </div>
         </div>

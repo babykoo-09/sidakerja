@@ -55,12 +55,20 @@
     font-family: var(--font-sans);
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
+    overflow-x: clip;
+    min-width: 0;
+  }
+
+  img,
+  video {
+    max-width: 100%;
   }
 
   h1,
@@ -91,12 +99,14 @@
   border: 1px solid var(--border-hairline);
   background-color: var(--surface-card);
   box-shadow: var(--card-shadow);
+  min-width: 0;
 }
 
 .bi-panel {
   border-radius: 0.5rem;
   border: 1px solid var(--border-hairline);
   background-color: var(--surface-subtle);
+  min-width: 0;
 }
 
 .bi-btn-primary {
@@ -152,9 +162,11 @@
   transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 
-.bi-hover-lift:hover {
-  transform: scale(1.015);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+@media (hover: hover) {
+  .bi-hover-lift:hover {
+    transform: scale(1.015);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
 }
 
 @keyframes biFadeUp {

@@ -844,38 +844,38 @@ export const AdminPanelView: React.FC<Props> = ({
 
       {/* Main Content Area */}
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-[100] border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/95 backdrop-blur-md">
-          <div className="flex h-16 items-center justify-between gap-4 px-6">
-            <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-[100] w-full border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/95 backdrop-blur-md">
+          <div className="flex h-14 items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Buka navigasi sidebar"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] lg:hidden"
+                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] sm:h-10 sm:w-10 lg:hidden"
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div className="min-w-0">
-                <p className="truncate text-xs text-[var(--ink-muted)]">
+                <p className="truncate text-[11px] text-[var(--ink-muted)] sm:text-xs">
                   Admin Desa {villageScope.desa} /{' '}
                   <span className="font-semibold text-[var(--ink-primary)]">
                     {ADMIN_NAV_LABELS[adminTab]}
                   </span>
                 </p>
-                <h1 className="truncate font-display text-base font-bold text-[var(--ink-primary)] sm:text-lg">
+                <h1 className="truncate font-display text-sm font-bold text-[var(--ink-primary)] sm:text-lg">
                   {ADMIN_NAV_LABELS[adminTab]}
                 </h1>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <PWAInstallButton variant="compact" />
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <PWAInstallButton variant="compact" mobileIconOnly />
               <button
                 type="button"
                 onClick={() => setAdminTab('whatsapp')}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#16A34A] px-3 text-xs font-semibold text-white transition hover:bg-[#15803D] whitespace-nowrap sm:px-3.5"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#16A34A] px-2.5 text-xs font-semibold text-white transition hover:bg-[#15803D] whitespace-nowrap sm:min-h-[40px] sm:px-3.5"
               >
-                <MessageCircle className="h-4 w-4" />
+                <MessageCircle className="h-4 w-4 shrink-0" />
                 <span className="hidden sm:inline">Hubungi Superadmin (WA)</span>
                 <span className="sm:hidden">WA</span>
               </button>
@@ -883,7 +883,7 @@ export const AdminPanelView: React.FC<Props> = ({
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1280px] space-y-6 p-6">
+        <main className="mx-auto w-full min-w-0 max-w-[1280px] space-y-6 p-3.5 sm:p-6">
           {/* Village Lock Indicator Banner */}
           <div className="bi-panel flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
             <div className="flex items-center gap-2">
@@ -910,11 +910,11 @@ export const AdminPanelView: React.FC<Props> = ({
             <div className="space-y-6">
               {/* Sub-view switcher for cleaner vertical density */}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="inline-flex rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-1">
+                <div className="grid w-full grid-cols-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setStatSubView('utama')}
-                    className={`min-h-[38px] rounded-md px-3.5 text-xs font-semibold transition whitespace-nowrap shrink-0 ${
+                    className={`min-h-[38px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3.5 ${
                       statSubView === 'utama'
                         ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -925,7 +925,7 @@ export const AdminPanelView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => setStatSubView('detail')}
-                    className={`min-h-[38px] rounded-md px-3.5 text-xs font-semibold transition whitespace-nowrap shrink-0 ${
+                    className={`min-h-[38px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3.5 ${
                       statSubView === 'detail'
                         ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -936,8 +936,8 @@ export const AdminPanelView: React.FC<Props> = ({
                 </div>
               </div>
               {/* 4 KPI Summary Cards */}
-              <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-                <div className="bi-card bi-enter p-5">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+                <div className="bi-card bi-enter p-3.5 sm:p-5">
                   <p className="text-xs font-medium text-[var(--ink-muted)]">
                     Warga Usia Kerja
                   </p>
@@ -950,7 +950,7 @@ export const AdminPanelView: React.FC<Props> = ({
                   </p>
                 </div>
 
-                <div className="bi-card bi-enter p-5" style={{animationDelay: '60ms'}}>
+                <div className="bi-card bi-enter p-3.5 sm:p-5" style={{animationDelay: '60ms'}}>
                   <p className="text-xs font-medium text-[#16A34A]">
                     Warga Sedang Bekerja
                   </p>
@@ -962,7 +962,7 @@ export const AdminPanelView: React.FC<Props> = ({
                   </p>
                 </div>
 
-                <div className="bi-card bi-enter p-5" style={{animationDelay: '120ms'}}>
+                <div className="bi-card bi-enter p-3.5 sm:p-5" style={{animationDelay: '120ms'}}>
                   <p className="text-xs font-medium text-[#D97706]">
                     Menganggur / Siap Kerja
                   </p>
@@ -974,7 +974,7 @@ export const AdminPanelView: React.FC<Props> = ({
                   </p>
                 </div>
 
-                <div className="bi-card bi-enter p-5" style={{animationDelay: '180ms'}}>
+                <div className="bi-card bi-enter p-3.5 sm:p-5" style={{animationDelay: '180ms'}}>
                   <p className="text-xs font-medium text-[var(--ink-muted)]">
                     Mitra &amp; Lowongan
                   </p>
@@ -1114,7 +1114,7 @@ export const AdminPanelView: React.FC<Props> = ({
 
                     {/* Interactive Filter Bar */}
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                      <div className="inline-flex flex-wrap gap-1 rounded-lg bg-[var(--surface-subtle)] p-1">
+                      <div className="grid w-full grid-cols-3 gap-1 rounded-lg bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto sm:flex-wrap">
                         {(
                           [
                             {
@@ -1135,7 +1135,7 @@ export const AdminPanelView: React.FC<Props> = ({
                             key={tab.key}
                             type="button"
                             onClick={() => setEmploymentFilter(tab.key)}
-                            className={`min-h-[38px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap shrink-0 tabular-nums ${
+                            className={`min-h-[38px] truncate rounded-md px-1.5 text-[11px] font-semibold transition whitespace-nowrap tabular-nums sm:px-3 sm:text-xs ${
                               employmentFilter === tab.key
                                 ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                                 : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -1153,7 +1153,7 @@ export const AdminPanelView: React.FC<Props> = ({
                           onChange={(e) =>
                             setEmploymentDusun(e.target.value as 'Semua' | DusunName)
                           }
-                          className="bi-input min-h-[40px] px-3 text-xs font-semibold"
+                          className="bi-input min-h-[40px] w-full px-3 text-xs font-semibold sm:w-auto"
                         >
                           <option value="Semua">Semua Dusun</option>
                           {DUSUN_LIST.map((d) => (
@@ -1163,7 +1163,7 @@ export const AdminPanelView: React.FC<Props> = ({
                           ))}
                         </select>
 
-                        <div className="relative min-w-[220px]">
+                        <div className="relative w-full sm:w-auto sm:min-w-[220px]">
                           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
                           <input
                             type="search"

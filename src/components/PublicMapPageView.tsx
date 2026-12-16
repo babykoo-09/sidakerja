@@ -408,9 +408,9 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
   const activeLayerMeta = LAYER_OPTIONS.find((l) => l.key === layer) || LAYER_OPTIONS[0];
 
   return (
-    <div ref={mapTopRef} className="space-y-6">
+    <div ref={mapTopRef} className="min-w-0 space-y-6">
       {/* Page Header & Back Navigation */}
-      <section className="bi-card bi-enter p-5 sm:p-6">
+      <section className="bi-card bi-enter min-w-0 p-4 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -481,15 +481,15 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
 
         {/* Map Controls Row: Layer Switcher + Kecamatan Select + Search Village + Reset */}
         <div className="mt-5 flex flex-col gap-3 border-t border-[var(--border-hairline)] pt-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-1">
-              <Layers className="ml-1.5 mr-0.5 h-3.5 w-3.5 text-[var(--ink-muted)]" />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <div className="grid w-full grid-cols-2 items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto sm:flex-wrap">
+              <Layers className="ml-1.5 mr-0.5 hidden h-3.5 w-3.5 text-[var(--ink-muted)] sm:inline-block" />
               {LAYER_OPTIONS.map((opt) => (
                 <button
                   key={opt.key}
                   type="button"
                   onClick={() => setLayer(opt.key)}
-                  className={`min-h-[36px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+                  className={`min-h-[36px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
                     layer === opt.key
                       ? 'bg-[var(--accent)] text-white shadow-xs'
                       : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-card)] hover:text-[var(--ink-primary)]'
@@ -509,7 +509,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
               aria-label="Filter Desa di Kecamatan Banjarmangu pada peta"
               value={selectedDesaId}
               onChange={(e) => handleSelectDesaDropdown(e.target.value)}
-              className="bi-input min-h-[40px] px-3 text-xs font-medium sm:w-56"
+              className="bi-input min-h-[40px] w-full px-3 text-xs font-medium sm:w-56"
             >
               <option value="">Semua {banjarmanguDesas.length} Desa Banjarmangu</option>
               {banjarmanguDesas
@@ -526,7 +526,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
             </select>
 
             {/* Village Search Input */}
-            <div ref={searchContainerRef} className="relative z-20 sm:w-72">
+            <div ref={searchContainerRef} className="relative z-20 w-full sm:w-72">
               <div className="relative flex items-center">
                 <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[var(--ink-muted)]" />
                 <input
@@ -623,7 +623,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
       </section>
 
       {/* Full-Width Horizontal GeoJSON Map Canvas */}
-      <section className="bi-card flex flex-col justify-between p-4 sm:p-5">
+      <section className="bi-card flex min-w-0 flex-col justify-between p-3.5 sm:p-5">
         <div className="relative h-[440px] w-full overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/75 sm:h-[560px] lg:h-[640px]">
             <svg
               viewBox={viewBoxMeta.viewBox}
@@ -778,7 +778,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
 
             {/* Floating Hover / Selected Village Info Chip (Top-Left) */}
             {(hoveredDesa || selectedDesaObj || banjarmanguKecObj) && (
-              <div className="pointer-events-none absolute left-3.5 top-3.5 max-w-[300px] rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)]/95 px-3.5 py-2.5 text-xs shadow-md backdrop-blur-md">
+              <div className="pointer-events-none absolute left-3 top-3 right-14 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)]/95 px-3 py-2 text-xs shadow-md backdrop-blur-md sm:left-3.5 sm:top-3.5 sm:right-auto sm:max-w-[300px] sm:px-3.5 sm:py-2.5">
                 {hoveredDesa ? (
                   <>
                     <p className="inline-flex items-center gap-1 font-semibold text-[var(--accent)]">
@@ -938,7 +938,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
       </section>
 
       {/* Full-Width Coverage & Accuracy Inspector Panel Below Map */}
-      <section className="bi-card space-y-6 p-5 sm:p-6">
+      <section className="bi-card min-w-0 space-y-6 p-4 sm:p-6">
         {/* Active Region Header + Accuracy Badge + Wage Flow */}
         <div className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-5 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
@@ -1105,9 +1105,9 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
       </section>
 
       {/* Spacious Per-Village Table / Explorer */}
-      <section className="bi-card p-5 sm:p-6">
+      <section className="bi-card min-w-0 p-4 sm:p-6">
         <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
+          <div className="min-w-0">
             <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
               Data Pemanfaat &amp; Akurasi Desa di Kec. Banjarmangu
             </h2>
@@ -1116,12 +1116,12 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-1">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="grid w-full grid-cols-2 items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto">
               <button
                 type="button"
                 onClick={() => setListFilterMode('aktif')}
-                className={`min-h-[34px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+                className={`min-h-[34px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
                   listFilterMode === 'aktif'
                     ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -1132,7 +1132,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
               <button
                 type="button"
                 onClick={() => setListFilterMode('semua')}
-                className={`min-h-[34px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+                className={`min-h-[34px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
                   listFilterMode === 'semua'
                     ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -1146,7 +1146,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
               aria-label="Urutkan daftar desa"
               value={sortMode}
               onChange={(e) => setSortMode(e.target.value as DesaSortMode)}
-              className="bi-input min-h-[38px] px-3 text-xs font-medium"
+              className="bi-input min-h-[38px] w-full px-3 text-xs font-medium sm:w-auto"
             >
               <option value="pemanfaat">Urut: Pemanfaat Terbanyak</option>
               <option value="akurasi">Urut: Akurasi Tertinggi</option>

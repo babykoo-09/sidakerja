@@ -844,9 +844,9 @@ function SidakerjaShell() {
   const offlineBanner = !isOnline ? (
     <div
       role="status"
-      className="fixed bottom-4 left-4 z-[500] flex items-center gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2 text-xs font-semibold text-[#92400E] shadow-md dark:border-[#78350F] dark:bg-[#451A03] dark:text-[#FDE68A]"
+      className="fixed bottom-16 left-3 right-3 z-[500] flex items-center gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2 text-xs font-semibold text-[#92400E] shadow-md dark:border-[#78350F] dark:bg-[#451A03] dark:text-[#FDE68A] sm:bottom-4 sm:right-auto sm:max-w-md"
     >
-      <WifiOff className="h-4 w-4 text-[#D97706]" />
+      <WifiOff className="h-4 w-4 shrink-0 text-[#D97706]" />
       <span>Mode Offline · Perubahan tersimpan lokal di peramban</span>
     </div>
   ) : null;
@@ -854,7 +854,7 @@ function SidakerjaShell() {
   const toastBanner = toast ? (
     <div
       role="status"
-      className="fixed top-20 right-4 z-[500] max-w-sm rounded-lg border border-[var(--border-strong)] bg-[#1A1A1A] px-4 py-2.5 text-xs font-medium text-white shadow-lg dark:bg-[#23262F]"
+      className="fixed top-16 left-3 right-3 z-[500] rounded-lg border border-[var(--border-strong)] bg-[#1A1A1A] px-4 py-2.5 text-xs font-medium text-white shadow-lg dark:bg-[#23262F] sm:top-20 sm:left-auto sm:right-4 sm:max-w-sm"
     >
       {toast}
     </div>
@@ -1206,39 +1206,39 @@ function SidakerjaShell() {
       {/* Main Content Area */}
       <div className="min-w-0 flex-1">
         {/* Contextual Top Header */}
-        <header className="sticky top-0 z-[100] border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/95 backdrop-blur-md">
-          <div className="flex h-16 items-center justify-between gap-4 px-6">
-            <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-[100] w-full border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/95 backdrop-blur-md">
+          <div className="flex h-14 items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Buka navigasi sidebar"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] lg:hidden"
+                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)] sm:h-10 sm:w-10 lg:hidden"
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div className="min-w-0">
-                <p className="truncate text-xs text-[var(--ink-muted)]">
+                <p className="truncate text-[11px] text-[var(--ink-muted)] sm:text-xs">
                   Desa {myWorker?.desa || DEFAULT_DESA} /{' '}
                   <span className="font-semibold text-[var(--ink-primary)]">
                     {currentTabLabel}
                   </span>
                 </p>
-                <h1 className="truncate font-display text-base font-bold text-[var(--ink-primary)] sm:text-lg">
+                <h1 className="truncate font-display text-sm font-bold text-[var(--ink-primary)] sm:text-lg">
                   {currentTabLabel}
                 </h1>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <PWAInstallButton variant="compact" />
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <PWAInstallButton variant="compact" mobileIconOnly />
               {isMitra && (
                 <button
                   type="button"
                   onClick={() => setPostJobOpen(true)}
-                  className="bi-btn-primary inline-flex min-h-[40px] items-center gap-1.5 px-3 text-xs whitespace-nowrap sm:px-3.5"
+                  className="bi-btn-primary inline-flex min-h-[38px] items-center gap-1.5 px-2.5 text-xs whitespace-nowrap sm:min-h-[40px] sm:px-3.5"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4 shrink-0" />
                   <span className="sm:hidden">Lowongan</span>
                   <span className="hidden sm:inline">Pasang Lowongan</span>
                 </button>
@@ -1248,7 +1248,7 @@ function SidakerjaShell() {
         </header>
 
         {/* Main Content */}
-        <main className="mx-auto max-w-[1280px] px-6 py-6">
+        <main className="mx-auto w-full min-w-0 max-w-[1280px] px-3 py-4 sm:px-6 sm:py-6">
           {activeTab === 'beranda' && (
             <BerandaView
               jobs={dbState.jobs}

@@ -212,13 +212,13 @@ export const BerandaView: React.FC<Props> = ({
             />
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] p-1 shrink-0">
+          <div className="grid w-full grid-cols-4 items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] p-1 sm:flex sm:w-auto sm:shrink-0">
             {(['Semua', 'Harian', 'Borongan', 'Tetap'] as const).map((wt) => (
               <button
                 key={wt}
                 type="button"
                 onClick={() => setWorkTypeFilter(wt)}
-                className={`min-h-[34px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+                className={`min-h-[34px] truncate rounded-md px-1.5 text-[11px] font-semibold transition whitespace-nowrap sm:px-3 sm:text-xs ${
                   workTypeFilter === wt
                     ? 'bg-[var(--accent)] text-white'
                     : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'

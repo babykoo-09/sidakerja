@@ -10,8 +10,8 @@ interface SidakerjaLogoProps {
 }
 
 const LOCKUP_HEIGHT_CLASSES: Record<'navbar' | 'sidebar', string> = {
-  // 28px mobile -> 36px desktop (keeps navbar height compact & prevents mobile crowding)
-  navbar: 'h-7 sm:h-9 w-auto object-contain shrink-0',
+  // Compact 24px -> 36px so Android navbars never overflow horizontally
+  navbar: 'h-6 max-w-[116px] sm:h-9 sm:max-w-none w-auto object-contain shrink-0',
   // 32px mobile -> 36px desktop in sidebars
   sidebar: 'h-8 sm:h-9 w-auto object-contain shrink-0',
 };

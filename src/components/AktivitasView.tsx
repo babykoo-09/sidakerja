@@ -234,10 +234,10 @@ export const AktivitasView: React.FC<Props> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <section className="bi-card bi-enter p-5 sm:p-6">
+    <div className="min-w-0 space-y-6">
+      <section className="bi-card bi-enter min-w-0 p-4 sm:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
+          <div className="min-w-0">
             <h1 className="font-display text-2xl font-bold text-[var(--ink-primary)]">
               Aktivitas Kerja Saya
             </h1>
@@ -248,18 +248,16 @@ export const AktivitasView: React.FC<Props> = ({
           </div>
 
           <div
-            className={`grid gap-1 rounded-lg bg-[var(--surface-subtle)] p-1 shrink-0 ${
+            className={`grid w-full gap-1 rounded-lg bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto sm:flex-wrap sm:shrink-0 ${
               showPelamarTab && showLowonganTab
                 ? 'grid-cols-2 sm:grid-cols-4'
-                : showPelamarTab || showLowonganTab
-                  ? 'grid-cols-3'
-                  : 'grid-cols-2'
+                : 'grid-cols-2 sm:grid-cols-3'
             }`}
           >
             <button
               type="button"
               onClick={() => setSubTab('lamaran')}
-              className={`min-h-[38px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+              className={`min-h-[38px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
                 effectiveSubTab === 'lamaran'
                   ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -271,7 +269,7 @@ export const AktivitasView: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setSubTab('pelamar')}
-                className={`min-h-[38px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+                className={`min-h-[38px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
                   effectiveSubTab === 'pelamar'
                     ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -284,7 +282,7 @@ export const AktivitasView: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setSubTab('lowongan')}
-                className={`min-h-[38px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+                className={`min-h-[38px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
                   effectiveSubTab === 'lowongan'
                     ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -296,7 +294,7 @@ export const AktivitasView: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setSubTab('notifikasi')}
-              className={`min-h-[38px] rounded-md px-3 text-xs font-semibold transition whitespace-nowrap ${
+              className={`min-h-[38px] truncate rounded-md px-2 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
                 effectiveSubTab === 'notifikasi'
                   ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
