@@ -616,9 +616,9 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
 
     return (
       <section className="bi-card bi-enter relative overflow-hidden">
-        {/* Background Layer: Interactive GeoJSON Map of Kecamatan Banjarmangu (17 Desa) */}
+        {/* Background Layer: Interactive GeoJSON Map of Kecamatan Banjarmangu (17 Desa) - Desktop/Laptop only */}
         <div
-          className="absolute inset-0 bg-[var(--surface-subtle)]/55"
+          className="absolute inset-0 hidden bg-[var(--surface-subtle)]/55 lg:block"
           aria-label="Peta Latar Sebaran Pengguna dan Akurasi Manfaat SIDAKERJA Kecamatan Banjarmangu"
         >
           <svg
@@ -757,8 +757,8 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
           </svg>
         </div>
 
-        {/* Directional Contrast Scrim */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--surface-card)]/96 via-[var(--surface-card)]/86 to-[var(--surface-card)]/45 lg:bg-gradient-to-r lg:from-[var(--surface-card)] lg:via-[var(--surface-card)]/92 lg:via-45% lg:to-transparent" />
+        {/* Directional Contrast Scrim (Desktop/Laptop only) */}
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-b from-[var(--surface-card)]/96 via-[var(--surface-card)]/86 to-[var(--surface-card)]/45 lg:block lg:bg-gradient-to-r lg:from-[var(--surface-card)] lg:via-[var(--surface-card)]/92 lg:via-45% lg:to-transparent" />
 
         {/* Foreground Content Grid */}
         <div className="pointer-events-none relative z-10 grid grid-cols-1 items-stretch gap-5 p-4 sm:gap-6 sm:p-8 lg:grid-cols-12">
@@ -767,8 +767,8 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
             {heroLeftContent}
           </div>
 
-          {/* Right Compact Interactive Map Inspector + Type-to-Search Village */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 lg:col-span-6 lg:items-end">
+          {/* Right Compact Interactive Map Inspector + Type-to-Search Village (Visible on Laptop/PC only) */}
+          <div className="hidden min-w-0 flex-col justify-between gap-3 lg:col-span-6 lg:flex lg:items-end">
             <div className="pointer-events-auto flex w-full max-w-lg min-w-0 flex-col gap-2">
               {/* Layer Switcher & Reset */}
               <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">

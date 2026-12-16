@@ -2,12 +2,9 @@ import React, {useMemo, useState} from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Briefcase,
   ChevronDown,
   Download,
-  ExternalLink,
-  FileText,
   HelpCircle,
   KeyRound,
   LogIn,
@@ -38,15 +35,12 @@ interface Props {
   superadminWhatsapp?: string;
 }
 
-type ReaderMode = 'interaktif' | 'pdf';
-
 export const DokumentasiView: React.FC<Props> = ({
   onBackToDashboard,
   onNavigateSection,
   onOpenAdminPortal,
   superadminWhatsapp = DEFAULT_SUPERADMIN_WHATSAPP,
 }) => {
-  const [readerMode, setReaderMode] = useState<ReaderMode>('interaktif');
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<GuideRoleFilter>('semua');
   const [activeChapterId, setActiveChapterId] = useState<string>('matriks-peran');
@@ -162,13 +156,6 @@ export const DokumentasiView: React.FC<Props> = ({
 
   const scrollToSection = (id: string) => {
     setActiveChapterId(id);
-    if (readerMode !== 'interaktif') {
-      setReaderMode('interaktif');
-      window.setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }, 60);
-      return;
-    }
     document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'start'});
   };
 
@@ -190,44 +177,14 @@ export const DokumentasiView: React.FC<Props> = ({
             <span>Kembali ke Halaman Utama</span>
           </button>
 
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <div className="grid w-full grid-cols-2 items-center gap-1 rounded-lg bg-[var(--surface-subtle)] p-1 sm:flex sm:w-auto">
-              <button
-                type="button"
-                onClick={() => setReaderMode('interaktif')}
-                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 truncate rounded-md px-2.5 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
-                  readerMode === 'interaktif'
-                    ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
-                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-                <span>Panduan Web</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setReaderMode('pdf')}
-                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 truncate rounded-md px-2.5 text-xs font-semibold transition whitespace-nowrap sm:px-3 ${
-                  readerMode === 'pdf'
-                    ? 'bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-xs'
-                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-                <span className="sm:hidden">PDF (33 Hal.)</span>
-                <span className="hidden sm:inline">Dokumen PDF (33 Hal.)</span>
-              </button>
-            </div>
-
-            <a
-              href={PANDUAN_PDF_URL}
-              download="Buku-Panduan-Lengkap-SIDAKERJA.pdf"
-              className="bi-btn-primary inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 px-3.5 text-xs whitespace-nowrap sm:w-auto"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Unduh PDF</span>
-            </a>
-          </div>
+          <a
+            href={PANDUAN_PDF_URL}
+            download="Buku-Panduan-Lengkap-SIDAKERJA.pdf"
+            className="bi-btn-primary inline-flex min-h-[38px] items-center justify-center gap-1.5 px-3.5 text-xs whitespace-nowrap"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Unduh PDF</span>
+          </a>
         </div>
 
         <div className="mt-5 border-t border-[var(--border-hairline)] pt-5">
@@ -248,9 +205,8 @@ export const DokumentasiView: React.FC<Props> = ({
         </div>
 
         {/* Search & Role Filter */}
-        {readerMode === 'interaktif' && (
-          <div className="mt-5 space-y-3 border-t border-[var(--border-hairline)] pt-5">
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="mt-5 space-y-3 border-t border-[var(--border-hairline)] pt-5">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_auto]">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
                 <input
@@ -311,53 +267,10 @@ export const DokumentasiView: React.FC<Props> = ({
               </button>
             </div>
           </div>
-        )}
       </section>
 
-      {/* PDF Viewer Mode */}
-      {readerMode === 'pdf' ? (
-        <section className="bi-card overflow-hidden p-4 sm:p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
-            <div>
-              <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
-                Buku Panduan Lengkap SIDAKERJA (Format PDF Asli · 33 Halaman)
-              </h2>
-              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-                Menampilkan dokumen resmi langsung di peramban Anda. Gunakan tombol buka tab baru jika peramban membatasi pratinjau PDF.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <a
-                href={PANDUAN_PDF_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bi-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 px-3.5 text-xs whitespace-nowrap"
-              >
-                <ExternalLink className="h-3.5 w-3.5 text-[var(--accent)]" />
-                <span>Buka di Tab Baru</span>
-              </a>
-              <a
-                href={PANDUAN_PDF_URL}
-                download="Buku-Panduan-Lengkap-SIDAKERJA.pdf"
-                className="bi-btn-primary inline-flex min-h-[40px] items-center gap-1.5 px-3.5 text-xs whitespace-nowrap"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Unduh PDF</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)]">
-            <iframe
-              src={PANDUAN_PDF_URL}
-              title="Buku Panduan Lengkap SIDAKERJA"
-              className="h-[75vh] w-full"
-            />
-          </div>
-        </section>
-      ) : (
-        /* Interactive Web Guide Mode */
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[270px_minmax(0,1fr)] lg:items-start">
+      {/* Interactive Web Guide Mode */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[270px_minmax(0,1fr)] lg:items-start">
           {/* Sticky Desktop Table of Contents */}
           <aside className="hidden lg:sticky lg:top-24 lg:block">
             <nav
@@ -846,7 +759,6 @@ export const DokumentasiView: React.FC<Props> = ({
             </section>
           </div>
         </div>
-      )}
     </div>
   );
 };
