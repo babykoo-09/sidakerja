@@ -129,12 +129,13 @@ function formatPct(val: number | null): string {
   return val === null ? '—' : `${val}%`;
 }
 
+const BANJARMANGU_KEC_ID = '33.04.09';
+
 export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
   impact,
   onBackToDashboard,
 }) => {
   const [layer, setLayer] = useState<FullMapLayerMode>('sebaran');
-  const [selectedKecId, setSelectedKecId] = useState<string>('');
   const [selectedDesaId, setSelectedDesaId] = useState<string>('');
   const [hoveredDesa, setHoveredDesa] = useState<GeoDesaFeature | null>(null);
   const [zoomFactor, setZoomFactor] = useState<number>(1);
@@ -159,27 +160,46 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
-  const selectedKecObj: GeoKecamatanFeature | null = useMemo(
-    () => BANJARNEGARA_GEO.kecamatans.find((k) => k.id === selectedKecId) || null,
-    [selectedKecId],
+  const banjarmanguKecObj: GeoKecamatanFeature | null = useMemo(
+    () =>
+      BANJARNEGARA_GEO.kecamatans.find((k) => k.id === BANJARMANGU_KEC_ID) || null,
+    [],
+  );
+
+  const banjarmanguDesas: GeoDesaFeature[] = useMemo(
+    () => BANJARNEGARA_GEO.desas.filter((d) => d.kecId === BANJARMANGU_KEC_ID),
+    [],
+  );
+
+  const banjarmanguMetrics: RegionImpactMetrics = useMemo(
+    () => impact.byKecamatanId[BANJARMANGU_KEC_ID] || impact.kabupaten,
+    [impact],
+  );
+
+  const activeBanjarmanguDesaCount = useMemo(
+    () =>
+      banjarmanguDesas.filter((d) => {
+        const dm = impact.byDesaId[d.id];
+        return Boolean(dm && (dm.totalUsers > 0 || dm.openJobsCount > 0));
+      }).length,
+    [banjarmanguDesas, impact.byDesaId],
   );
 
   const selectedDesaObj: GeoDesaFeature | null = useMemo(
-    () => BANJARNEGARA_GEO.desas.find((d) => d.id === selectedDesaId) || null,
-    [selectedDesaId],
+    () => banjarmanguDesas.find((d) => d.id === selectedDesaId) || null,
+    [banjarmanguDesas, selectedDesaId],
   );
 
-  // Search results across all 278 villages
+  // Search results across 17 villages of Kecamatan Banjarmangu
   const searchResults = useMemo(() => {
     const qRaw = desaSearchQuery.trim().toLowerCase();
     const qNorm = normalizeRegionName(desaSearchQuery);
     if (!qRaw && !qNorm) return [];
 
     const scored: Array<{desa: GeoDesaFeature; rank: number; users: number}> = [];
-    for (const desa of BANJARNEGARA_GEO.desas) {
+    for (const desa of banjarmanguDesas) {
       const nameLower = desa.name.toLowerCase();
       const nameNorm = normalizeRegionName(desa.name);
-      const kecLower = desa.kec.toLowerCase();
       const fullLower = `${desa.type} ${desa.name}`.toLowerCase();
 
       let rank = 99;
@@ -193,8 +213,6 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
         fullLower.includes(qRaw)
       ) {
         rank = 2;
-      } else if (kecLower.includes(qRaw)) {
-        rank = 3;
       }
 
       if (rank < 99) {
@@ -211,9 +229,9 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
     );
 
     return scored.slice(0, 12).map((item) => item.desa);
-  }, [desaSearchQuery, impact.byDesaId]);
+  }, [banjarmanguDesas, desaSearchQuery, impact.byDesaId]);
 
-  // Dynamic GeoJSON SVG viewBox supporting smooth Kecamatan zoom + manual zoom controls
+  // Dynamic GeoJSON SVG viewBox tightly framed on Kecamatan Banjarmangu + manual zoom controls
   const viewBoxMeta = useMemo(() => {
     const [fullW, fullH] = [BANJARNEGARA_GEO.viewBox[2], BANJARNEGARA_GEO.viewBox[3]];
 
@@ -221,22 +239,22 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
     let baseY = -16;
     let baseW = fullW + 32;
     let baseH = fullH + 32;
-    let baseGrid = 48;
+    let baseGrid = 24;
 
-    if (selectedKecObj) {
-      const [minX, minY, maxX, maxY] = selectedKecObj.bbox;
+    if (banjarmanguKecObj) {
+      const [minX, minY, maxX, maxY] = banjarmanguKecObj.bbox;
       const bw = Math.max(76, maxX - minX);
       const bh = Math.max(76, maxY - minY);
-      const padX = Math.max(28, bw * 0.2);
-      const padY = Math.max(24, bh * 0.2);
-      baseX = Math.max(-24, minX - padX);
-      baseY = Math.max(-24, minY - padY);
+      const padX = Math.max(36, bw * 0.28);
+      const padY = Math.max(20, bh * 0.14);
+      baseX = minX - padX;
+      baseY = minY - padY;
       baseW = bw + padX * 2;
       baseH = bh + padY * 2;
-      baseGrid = 24;
+      baseGrid = 20;
     }
 
-    // Center zoom around selected village (if zoomed in) or center of base box
+    // Center zoom around selected village (if zoomed in) or center of Banjarmangu
     const centerX = selectedDesaObj
       ? selectedDesaObj.cx
       : baseX + baseW / 2;
@@ -257,30 +275,22 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
       zh,
       gridStep: baseGrid,
     };
-  }, [selectedKecObj, selectedDesaObj, zoomFactor]);
+  }, [banjarmanguKecObj, selectedDesaObj, zoomFactor]);
 
-  // Metrics currently displayed in Inspector (Hover -> Selected Desa -> Selected Kecamatan -> Kabupaten)
+  // Metrics currently displayed in Inspector (Hover -> Selected Desa -> Kecamatan Banjarmangu)
   const activeMetrics: RegionImpactMetrics = useMemo(() => {
     if (hoveredDesa) {
-      return (
-        impact.byDesaId[hoveredDesa.id] ||
-        impact.byKecamatanId[hoveredDesa.kecId] ||
-        impact.kabupaten
-      );
+      return impact.byDesaId[hoveredDesa.id] || banjarmanguMetrics;
     }
     if (selectedDesaId && impact.byDesaId[selectedDesaId]) {
       return impact.byDesaId[selectedDesaId];
     }
-    if (selectedKecId && impact.byKecamatanId[selectedKecId]) {
-      return impact.byKecamatanId[selectedKecId];
-    }
-    return impact.kabupaten;
-  }, [hoveredDesa, selectedDesaId, selectedKecId, impact]);
+    return banjarmanguMetrics;
+  }, [hoveredDesa, selectedDesaId, impact.byDesaId, banjarmanguMetrics]);
 
   const handleSelectDesa = (desa: GeoDesaFeature, scrollToMap = false) => {
     setDesaSearchOpen(false);
     setHoveredDesa(null);
-    setSelectedKecId(desa.kecId);
     setSelectedDesaId(desa.id);
     setDesaSearchQuery(`${desa.type} ${desa.name}`);
     if (scrollToMap && mapTopRef.current) {
@@ -288,17 +298,16 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
     }
   };
 
-  const handleSelectKecamatan = (kecId: string) => {
+  const handleSelectDesaDropdown = (desaId: string) => {
     setDesaSearchOpen(false);
     setHoveredDesa(null);
-    setSelectedKecId(kecId);
-    setSelectedDesaId('');
-    setDesaSearchQuery('');
+    setSelectedDesaId(desaId);
+    const match = banjarmanguDesas.find((d) => d.id === desaId);
+    setDesaSearchQuery(match ? `${match.type} ${match.name}` : '');
     setZoomFactor(1);
   };
 
   const handleResetAll = () => {
-    setSelectedKecId('');
     setSelectedDesaId('');
     setHoveredDesa(null);
     setDesaSearchQuery('');
@@ -306,12 +315,11 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
     setZoomFactor(1);
   };
 
-  // Directory rows for easy reading across every village
+  // Directory rows for the 17 villages of Kecamatan Banjarmangu
   const villageDirectoryRows = useMemo(() => {
     const q = desaSearchQuery.trim().toLowerCase();
-    const list = BANJARNEGARA_GEO.desas
+    const list = banjarmanguDesas
       .filter((d) => {
-        if (selectedKecId && d.kecId !== selectedKecId) return false;
         const m = impact.byDesaId[d.id];
         if (listFilterMode === 'aktif' && (!m || (m.totalUsers === 0 && m.openJobsCount === 0))) {
           return false;
@@ -319,7 +327,6 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
         if (q && !selectedDesaId) {
           return (
             d.name.toLowerCase().includes(q) ||
-            d.kec.toLowerCase().includes(q) ||
             `${d.type} ${d.name}`.toLowerCase().includes(q)
           );
         }
@@ -352,7 +359,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
 
     return list;
   }, [
-    selectedKecId,
+    banjarmanguDesas,
     selectedDesaId,
     listFilterMode,
     sortMode,
@@ -417,46 +424,46 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
               </button>
               <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-ink)]">
                 <Compass className="h-3.5 w-3.5" />
-                <span>Peta GeoJSON · 20 Kec. · 278 Desa/Kel.</span>
+                <span>Peta GeoJSON · Kec. Banjarmangu · {banjarmanguDesas.length} Desa</span>
               </span>
             </div>
 
             <h1 className="mt-3 font-display text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
-              Peta Sebaran Pemanfaat &amp; Akurasi Desa
+              Peta Sebaran Pemanfaat &amp; Akurasi Desa — Banjarmangu
             </h1>
             <p className="mt-1.5 max-w-[75ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
               Pantau penyebaran warga pencari kerja, mitra usaha, dan tingkat akurasi
-              manfaat SIDAKERJA di setiap desa/kelurahan Kabupaten Banjarnegara. Pilih
-              kecamatan atau ketik nama desa untuk memperbesar tampilan wilayah.
+              manfaat SIDAKERJA di {banjarmanguDesas.length} desa Kecamatan Banjarmangu,
+              Kabupaten Banjarnegara. Pilih atau ketik nama desa untuk menyorot wilayah.
             </p>
           </div>
 
-          {/* Kabupaten Quick Summary Pills (Live SIDAKERJA + BPS 3304) */}
+          {/* Kecamatan Banjarmangu Quick Summary (Live SIDAKERJA + BPS 3304) */}
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:shrink-0">
             <div className="bi-panel px-3.5 py-2.5">
               <p className="text-xs text-[var(--ink-muted)]">Desa Aktif</p>
               <p className="mt-0.5 font-mono text-lg font-bold text-[var(--ink-primary)] tabular-nums">
-                {impact.kabupaten.activeDesaCount}
+                {activeBanjarmanguDesaCount}
                 <span className="text-xs font-normal text-[var(--ink-muted)]">
-                  /{impact.kabupaten.totalDesaCount}
+                  /{banjarmanguDesas.length}
                 </span>
               </p>
             </div>
             <div className="bi-panel px-3.5 py-2.5">
               <p className="text-xs text-[var(--ink-muted)]">Menganggur / Siap</p>
               <p className="mt-0.5 font-mono text-lg font-bold text-[#D97706] tabular-nums">
-                {impact.kabupaten.readyCount}
+                {banjarmanguMetrics.readyCount}
                 <span className="ml-1 text-xs font-normal text-[var(--ink-muted)]">
-                  ({formatPct(impact.kabupaten.liveUnemploymentRatePct)})
+                  ({formatPct(banjarmanguMetrics.liveUnemploymentRatePct)})
                 </span>
               </p>
             </div>
             <div className="bi-panel px-3.5 py-2.5">
               <p className="text-xs text-[var(--ink-muted)]">Warga Bekerja</p>
               <p className="mt-0.5 font-mono text-lg font-bold text-[#16A34A] tabular-nums">
-                {impact.kabupaten.workingCount}
+                {banjarmanguMetrics.workingCount}
                 <span className="ml-1 text-xs font-normal text-[#16A34A]">
-                  ({formatPct(impact.kabupaten.liveEmploymentRatePct)})
+                  ({formatPct(banjarmanguMetrics.liveEmploymentRatePct)})
                 </span>
               </p>
             </div>
@@ -499,20 +506,20 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <select
-              aria-label="Filter Kecamatan pada peta"
-              value={selectedKecId}
-              onChange={(e) => handleSelectKecamatan(e.target.value)}
-              className="bi-input min-h-[40px] px-3 text-xs font-medium sm:w-52"
+              aria-label="Filter Desa di Kecamatan Banjarmangu pada peta"
+              value={selectedDesaId}
+              onChange={(e) => handleSelectDesaDropdown(e.target.value)}
+              className="bi-input min-h-[40px] px-3 text-xs font-medium sm:w-56"
             >
-              <option value="">Semua 20 Kecamatan</option>
-              {BANJARNEGARA_GEO.kecamatans
+              <option value="">Semua {banjarmanguDesas.length} Desa Banjarmangu</option>
+              {banjarmanguDesas
                 .slice()
                 .sort((a, b) => a.name.localeCompare(b.name, 'id'))
-                .map((k) => {
-                  const km = impact.byKecamatanId[k.id];
+                .map((d) => {
+                  const dm = impact.byDesaId[d.id];
                   return (
-                    <option key={k.id} value={k.id}>
-                      Kec. {k.name} ({km?.totalUsers || 0} akun)
+                    <option key={d.id} value={d.id}>
+                      {d.type} {d.name} ({dm?.totalUsers || 0} akun)
                     </option>
                   );
                 })}
@@ -541,8 +548,8 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
                       setDesaSearchOpen(false);
                     }
                   }}
-                  placeholder="Cari nama desa / kelurahan..."
-                  aria-label="Cari desa atau kelurahan"
+                  placeholder="Cari desa di Kec. Banjarmangu..."
+                  aria-label="Cari desa di Kecamatan Banjarmangu"
                   className="bi-input min-h-[40px] w-full pl-8 pr-8 text-xs"
                 />
                 {desaSearchQuery && (
@@ -565,7 +572,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
                 <div className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-64 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] p-1 shadow-xl">
                   {searchResults.length === 0 ? (
                     <p className="px-3 py-2.5 text-xs text-[var(--ink-muted)]">
-                      Desa/kelurahan &ldquo;{desaSearchQuery.trim()}&rdquo; tidak ditemukan.
+                      Desa &ldquo;{desaSearchQuery.trim()}&rdquo; tidak ditemukan di Kec. Banjarmangu.
                     </p>
                   ) : (
                     searchResults.map((desa) => {
@@ -601,7 +608,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
               )}
             </div>
 
-            {(selectedKecId || selectedDesaId || zoomFactor > 1) && (
+            {(selectedDesaId || zoomFactor > 1) && (
               <button
                 type="button"
                 onClick={handleResetAll}
@@ -622,7 +629,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
               viewBox={viewBoxMeta.viewBox}
               preserveAspectRatio="xMidYMid meet"
               className="h-full w-full select-none"
-              aria-label="Peta GeoJSON interaktif sebaran dan akurasi per desa Kabupaten Banjarnegara"
+              aria-label="Peta GeoJSON interaktif sebaran dan akurasi per desa Kecamatan Banjarmangu"
             >
               <defs>
                 <pattern
@@ -650,10 +657,9 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
                 className="text-[var(--ink-primary)]"
               />
 
-              {/* All 278 Village Polygons */}
+              {/* 17 Village Polygons in Kecamatan Banjarmangu */}
               <g>
-                {BANJARNEGARA_GEO.desas.map((desa) => {
-                  const isInFocusedKec = !selectedKecId || desa.kecId === selectedKecId;
+                {banjarmanguDesas.map((desa) => {
                   const isSel = selectedDesaId === desa.id;
                   const isHovered = hoveredDesa?.id === desa.id;
                   const metrics = impact.byDesaId[desa.id];
@@ -661,7 +667,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
                     metrics,
                     layer,
                     isSel || isHovered,
-                    !isInFocusedKec,
+                    false,
                   );
 
                   return (
@@ -675,22 +681,16 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
                           ? '#1A1A1A'
                           : isHovered
                             ? 'var(--accent)'
-                            : isInFocusedKec
-                              ? 'var(--border-strong)'
-                              : 'var(--border-hairline)'
+                            : 'var(--border-strong)'
                       }
-                      strokeWidth={isSel ? 2.4 : isHovered ? 1.8 : isInFocusedKec ? 0.85 : 0.45}
+                      strokeWidth={isSel ? 2.4 : isHovered ? 1.8 : 0.95}
                       className="cursor-pointer transition-colors duration-150"
                       onMouseEnter={() => setHoveredDesa(desa)}
                       onMouseLeave={() =>
                         setHoveredDesa((prev) => (prev?.id === desa.id ? null : prev))
                       }
                       onClick={() => {
-                        if (!selectedKecId) {
-                          setSelectedKecId(desa.kecId);
-                          setSelectedDesaId(desa.id);
-                          setDesaSearchQuery(`${desa.type} ${desa.name}`);
-                        } else if (selectedDesaId === desa.id) {
+                        if (selectedDesaId === desa.id) {
                           setSelectedDesaId('');
                           setDesaSearchQuery('');
                         } else {
@@ -709,14 +709,14 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
                   className="pointer-events-none"
                 >
                   <circle
-                    r={selectedKecObj ? 7.5 : 13}
+                    r={7.5}
                     fill="none"
                     stroke="var(--accent)"
                     strokeWidth="2.2"
                     vectorEffect="non-scaling-stroke"
                   />
                   <circle
-                    r={selectedKecObj ? 2.6 : 4.2}
+                    r={2.6}
                     fill="var(--accent)"
                     stroke="#FFFFFF"
                     strokeWidth="1.4"
@@ -725,105 +725,59 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
                 </g>
               )}
 
-              {/* Map Overlay Markers: Kecamatan counters on County view, Village name tags when Kecamatan is focused */}
-              {!selectedKecObj ? (
-                <g className="pointer-events-none">
-                  {BANJARNEGARA_GEO.kecamatans.map((kec) => {
-                    const km = impact.byKecamatanId[kec.id];
-                    if (!km || km.totalUsers === 0) return null;
-                    const labelText =
-                      layer === 'serapan'
-                        ? `${km.liveEmploymentRatePct ?? 0}%`
+              {/* Village name & metric tags for Kecamatan Banjarmangu */}
+              <g className="pointer-events-none">
+                {banjarmanguDesas.map((d) => {
+                  const dm = impact.byDesaId[d.id];
+                  const isSel = selectedDesaId === d.id;
+                  const isHovered = hoveredDesa?.id === d.id;
+                  const hasData = dm && (dm.totalUsers > 0 || dm.openJobsCount > 0);
+                  if (!isSel && !isHovered && !hasData && zoomFactor < 1.25) return null;
+                  const shortName =
+                    d.name.length > 13 ? `${d.name.slice(0, 12)}…` : d.name;
+                  const metricTag =
+                    dm && dm.totalUsers > 0
+                      ? layer === 'serapan'
+                        ? `${dm.workingCount}/${dm.citizensCount} kerja`
                         : layer === 'akurasi'
-                          ? `${km.benefitAccuracyScore ?? 0}%`
+                          ? `${formatPct(dm.benefitAccuracyScore)}`
                           : layer === 'lowongan'
-                            ? `${km.openJobsCount}`
-                            : `${km.totalUsers}`;
-                    return (
-                      <g key={kec.id} transform={`translate(${kec.cx}, ${kec.cy})`}>
-                        <circle
-                          r={11}
-                          fill="var(--surface-card)"
-                          fillOpacity="0.95"
-                          stroke={
-                            layer === 'serapan' || layer === 'akurasi'
-                              ? '#16A34A'
-                              : layer === 'lowongan'
-                                ? '#D97706'
-                                : 'var(--accent)'
-                          }
-                          strokeWidth="1.6"
-                          vectorEffect="non-scaling-stroke"
-                        />
-                        <text
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          fontSize="8.5"
-                          fontWeight="700"
-                          className="fill-[var(--ink-primary)] font-mono"
-                        >
-                          {labelText}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </g>
-              ) : (
-                <g className="pointer-events-none">
-                  {BANJARNEGARA_GEO.desas
-                    .filter((d) => d.kecId === selectedKecObj.id)
-                    .map((d) => {
-                      const dm = impact.byDesaId[d.id];
-                      const isSel = selectedDesaId === d.id;
-                      const isHovered = hoveredDesa?.id === d.id;
-                      const hasData = dm && (dm.totalUsers > 0 || dm.openJobsCount > 0);
-                      if (!isSel && !isHovered && !hasData && zoomFactor < 1.35) return null;
-                      const shortName =
-                        d.name.length > 13 ? `${d.name.slice(0, 12)}…` : d.name;
-                      const metricTag =
-                        dm && dm.totalUsers > 0
-                          ? layer === 'serapan'
-                            ? `${dm.workingCount}/${dm.citizensCount} kerja`
-                            : layer === 'akurasi'
-                              ? `${formatPct(dm.benefitAccuracyScore)}`
-                              : layer === 'lowongan'
-                                ? `${dm.openJobsCount} job`
-                                : `${dm.totalUsers}`
-                          : '';
-                      const label = metricTag ? `${shortName} (${metricTag})` : shortName;
-                      const boxWidth = Math.max(44, label.length * 3.1 + 10);
-                      return (
-                        <g key={d.id} transform={`translate(${d.cx}, ${d.cy})`}>
-                          <rect
-                            x={-boxWidth / 2}
-                            y={-7.5}
-                            width={boxWidth}
-                            height={15}
-                            rx={3.5}
-                            fill="var(--surface-card)"
-                            fillOpacity="0.95"
-                            stroke={isSel ? 'var(--accent)' : 'var(--border-strong)'}
-                            strokeWidth={isSel ? '1.3' : '0.8'}
-                            vectorEffect="non-scaling-stroke"
-                          />
-                          <text
-                            textAnchor="middle"
-                            dominantBaseline="central"
-                            fontSize="4.6"
-                            fontWeight="700"
-                            className="fill-[var(--ink-primary)]"
-                          >
-                            {label}
-                          </text>
-                        </g>
-                      );
-                    })}
-                </g>
-              )}
+                            ? `${dm.openJobsCount} job`
+                            : `${dm.totalUsers}`
+                      : '';
+                  const label = metricTag ? `${shortName} (${metricTag})` : shortName;
+                  const boxWidth = Math.max(44, label.length * 3.1 + 10);
+                  return (
+                    <g key={d.id} transform={`translate(${d.cx}, ${d.cy})`}>
+                      <rect
+                        x={-boxWidth / 2}
+                        y={-7.5}
+                        width={boxWidth}
+                        height={15}
+                        rx={3.5}
+                        fill="var(--surface-card)"
+                        fillOpacity="0.95"
+                        stroke={isSel ? 'var(--accent)' : 'var(--border-strong)'}
+                        strokeWidth={isSel ? '1.3' : '0.8'}
+                        vectorEffect="non-scaling-stroke"
+                      />
+                      <text
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fontSize="4.6"
+                        fontWeight="700"
+                        className="fill-[var(--ink-primary)]"
+                      >
+                        {label}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
             </svg>
 
             {/* Floating Hover / Selected Village Info Chip (Top-Left) */}
-            {(hoveredDesa || selectedDesaObj || selectedKecObj) && (
+            {(hoveredDesa || selectedDesaObj || banjarmanguKecObj) && (
               <div className="pointer-events-none absolute left-3.5 top-3.5 max-w-[300px] rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)]/95 px-3.5 py-2.5 text-xs shadow-md backdrop-blur-md">
                 {hoveredDesa ? (
                   <>
@@ -867,11 +821,11 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
                       Kec. {selectedDesaObj.kec} · Luas {selectedDesaObj.luasHa} ha
                     </p>
                   </>
-                ) : selectedKecObj ? (
+                ) : banjarmanguKecObj ? (
                   <>
                     <p className="inline-flex items-center gap-1 font-semibold text-[var(--accent)]">
                       <Compass className="h-3.5 w-3.5" />
-                      <span>Kecamatan {selectedKecObj.name}</span>
+                      <span>Kecamatan {banjarmanguKecObj.name}</span>
                     </p>
                     <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                       Klik desa pada peta untuk melihat detail per desa
@@ -1155,9 +1109,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
         <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
-              {selectedKecObj
-                ? `Data Pemanfaat & Akurasi Desa di Kec. ${selectedKecObj.name}`
-                : 'Daftar Sebaran, Pemanfaat & Akurasi Per Desa'}
+              Data Pemanfaat &amp; Akurasi Desa di Kec. Banjarmangu
             </h2>
             <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
               Klik baris desa mana saja untuk menyorot batas wilayah GeoJSON-nya di peta atas.
@@ -1175,7 +1127,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
-                Desa Aktif ({impact.topDesas.length})
+                Desa Aktif ({activeBanjarmanguDesaCount})
               </button>
               <button
                 type="button"
@@ -1186,7 +1138,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
-                Semua Wilayah ({BANJARNEGARA_GEO.totalDesa})
+                Semua Desa ({banjarmanguDesas.length})
               </button>
             </div>
 
@@ -1211,7 +1163,7 @@ export const PublicMapPageView: React.FC<PublicMapPageViewProps> = ({
               onClick={() => setListFilterMode('semua')}
               className="font-semibold text-[var(--accent)] underline underline-offset-2"
             >
-              Semua Wilayah ({BANJARNEGARA_GEO.totalDesa})
+              Semua Desa ({banjarmanguDesas.length})
             </button>{' '}
             atau reset pencarian.
           </div>

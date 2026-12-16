@@ -223,13 +223,22 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
   }, [portalRole, scopeLevel, controlledDesaObj]);
 
   // Village type-to-search results (ranked: exact/prefix desa -> substring desa -> kecamatan)
+  const BANJARMANGU_KEC_ID = '33.04.09';
+
+  const banjarmanguDesas = useMemo(
+    () => BANJARNEGARA_GEO.desas.filter((d) => d.kecId === BANJARMANGU_KEC_ID),
+    [],
+  );
+
   const searchResults = useMemo(() => {
     const qRaw = desaSearchQuery.trim().toLowerCase();
     const qNorm = normalizeRegionName(desaSearchQuery);
     if (!qRaw && !qNorm) return [];
 
+    const sourceDesas =
+      variant === 'hero-backdrop' ? banjarmanguDesas : BANJARNEGARA_GEO.desas;
     const scored: Array<{desa: GeoDesaFeature; rank: number; users: number}> = [];
-    for (const desa of BANJARNEGARA_GEO.desas) {
+    for (const desa of sourceDesas) {
       const nameLower = desa.name.toLowerCase();
       const nameNorm = normalizeRegionName(desa.name);
       const kecLower = desa.kec.toLowerCase();
@@ -264,12 +273,30 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
     );
 
     return scored.slice(0, 10).map((item) => item.desa);
-  }, [desaSearchQuery, impact.byDesaId]);
+  }, [desaSearchQuery, impact.byDesaId, variant, banjarmanguDesas]);
 
   // Active SVG viewBox & bounding dimensions
   const viewBoxMeta = useMemo(() => {
     const [vw, vh] = [BANJARNEGARA_GEO.viewBox[2], BANJARNEGARA_GEO.viewBox[3]];
     if (variant === 'hero-backdrop') {
+      const bmKec = BANJARNEGARA_GEO.kecamatans.find((k) => k.id === BANJARMANGU_KEC_ID);
+      if (bmKec) {
+        const [minX, minY, maxX, maxY] = bmKec.bbox;
+        const bw = Math.max(80, maxX - minX);
+        const bh = Math.max(80, maxY - minY);
+        const vx = minX - bw * 1.45;
+        const vy = minY - 22;
+        const zw = bw * 2.8;
+        const zh = bh + 44;
+        return {
+          viewBox: `${vx.toFixed(1)} ${vy.toFixed(1)} ${zw.toFixed(1)} ${zh.toFixed(1)}`,
+          vx,
+          vy,
+          zw,
+          zh,
+          gridStep: 20,
+        };
+      }
       const vx = -290;
       const vy = -24;
       const zw = vw + 320;
@@ -402,8 +429,12 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
         return impact.byKecamatanId[controlledKecObj.id];
       }
     }
+    if (variant === 'hero-backdrop' && impact.byKecamatanId[BANJARMANGU_KEC_ID]) {
+      return impact.byKecamatanId[BANJARMANGU_KEC_ID];
+    }
     return impact.kabupaten;
   }, [
+    variant,
     hoveredDesa,
     localSelectedDesaId,
     localSelectedKec,
@@ -505,8 +536,12 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
               setDesaSearchOpen(false);
             }
           }}
-          placeholder="Cari desa/kelurahan (ketik nama desa)..."
-          aria-label="Cari desa atau kelurahan pada peta Banjarnegara"
+          placeholder={
+            variant === 'hero-backdrop'
+              ? 'Cari desa di Kec. Banjarmangu (ketik nama desa)...'
+              : 'Cari desa/kelurahan (ketik nama desa)...'
+          }
+          aria-label="Cari desa atau kelurahan pada peta Banjarmangu"
           className={`w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)]/95 pl-8 pr-8 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none ${
             compact ? 'min-h-[36px] backdrop-blur-md' : 'min-h-[38px]'
           }`}
@@ -571,51 +606,55 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
     </div>
   );
 
-  // VARIANT 1: HERO BACKDROP (Dashboard Utama paling atas, jadi latar bagian itu)
+  // VARIANT 1: HERO BACKDROP (Dashboard Utama paling atas, fokus Kec. Banjarmangu 17 Desa)
   if (variant === 'hero-backdrop') {
     const hasFilterSelection = Boolean(localSelectedDesaId || localSelectedKec);
-    const activeKecMetrics = impact.topKecamatans.filter((k) => k.totalUsers > 0);
+    const activeBanjarmanguDesas = banjarmanguDesas.filter((d) => {
+      const dm = impact.byDesaId[d.id];
+      return Boolean(dm && dm.totalUsers > 0);
+    });
 
     return (
       <section className="bi-card bi-enter relative overflow-hidden">
-        {/* Background Layer: Interactive GeoJSON Map of Kabupaten Banjarnegara (278 Desa / 20 Kec) */}
+        {/* Background Layer: Interactive GeoJSON Map of Kecamatan Banjarmangu (17 Desa) */}
         <div
           className="absolute inset-0 bg-[var(--surface-subtle)]/55"
-          aria-label="Peta Latar Sebaran Pengguna dan Akurasi Manfaat SIDAKERJA Kabupaten Banjarnegara"
+          aria-label="Peta Latar Sebaran Pengguna dan Akurasi Manfaat SIDAKERJA Kecamatan Banjarmangu"
         >
           <svg
             viewBox={viewBoxMeta.viewBox}
-            preserveAspectRatio="xMidYMid slice"
+            preserveAspectRatio="xMidYMid meet"
             className="h-full w-full select-none"
           >
             <defs>
               <pattern
                 id="bjn-hero-grid"
-                width="48"
-                height="48"
+                width={viewBoxMeta.gridStep}
+                height={viewBoxMeta.gridStep}
                 patternUnits="userSpaceOnUse"
               >
                 <path
-                  d="M 48 0 L 0 0 0 48"
+                  d={`M ${viewBoxMeta.gridStep} 0 L 0 0 0 ${viewBoxMeta.gridStep}`}
                   fill="none"
                   stroke="currentColor"
                   strokeOpacity="0.045"
-                  strokeWidth="0.7"
+                  strokeWidth="0.6"
+                  vectorEffect="non-scaling-stroke"
                 />
               </pattern>
             </defs>
             <rect
-              x="-320"
-              y="-40"
-              width={BANJARNEGARA_GEO.viewBox[2] + 380}
-              height={BANJARNEGARA_GEO.viewBox[3] + 80}
+              x={viewBoxMeta.vx - 80}
+              y={viewBoxMeta.vy - 80}
+              width={viewBoxMeta.zw + 160}
+              height={viewBoxMeta.zh + 160}
               fill="url(#bjn-hero-grid)"
               className="text-[var(--ink-primary)]"
             />
 
-            {/* All 278 Desa Polygons */}
+            {/* 17 Desa Polygons of Kecamatan Banjarmangu */}
             <g>
-              {BANJARNEGARA_GEO.desas.map((desa) => {
+              {banjarmanguDesas.map((desa) => {
                 const m = impact.byDesaId[desa.id];
                 const isHovered = hoveredDesa?.id === desa.id;
                 const isSel =
@@ -630,13 +669,14 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
                     key={desa.id}
                     d={desa.d}
                     fill={fill}
+                    vectorEffect="non-scaling-stroke"
                     stroke={
                       isHovered || isSel
                         ? 'var(--accent)'
                         : 'var(--border-strong)'
                     }
-                    strokeOpacity={isHovered || isSel ? 0.95 : 0.45}
-                    strokeWidth={isHovered || isSel ? 1.6 : 0.45}
+                    strokeOpacity={isHovered || isSel ? 0.95 : 0.65}
+                    strokeWidth={isHovered || isSel ? 2 : 0.85}
                     className="cursor-pointer transition-colors duration-150"
                     onMouseEnter={() => setHoveredDesa(desa)}
                     onMouseLeave={() =>
@@ -655,33 +695,40 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
                 className="pointer-events-none"
               >
                 <circle
-                  r={14}
+                  r={8.5}
                   fill="none"
                   stroke="var(--accent)"
-                  strokeWidth="2"
-                  strokeOpacity="0.9"
+                  strokeWidth="1.8"
+                  strokeOpacity="0.95"
+                  vectorEffect="non-scaling-stroke"
                 />
-                <circle r={4.5} fill="var(--accent)" stroke="#FFFFFF" strokeWidth="1.5" />
+                <circle
+                  r={3}
+                  fill="var(--accent)"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.2"
+                  vectorEffect="non-scaling-stroke"
+                />
               </g>
             )}
 
-            {/* Active Kecamatan Centroid Markers */}
+            {/* Active Banjarmangu Village Markers */}
             <g className="pointer-events-none">
-              {BANJARNEGARA_GEO.kecamatans.map((kec) => {
-                const km = impact.byKecamatanId[kec.id];
-                if (!km || km.totalUsers === 0) return null;
+              {banjarmanguDesas.map((desa) => {
+                const dm = impact.byDesaId[desa.id];
+                if (!dm || dm.totalUsers === 0) return null;
                 const val =
                   layer === 'akurasi'
-                    ? km.benefitAccuracyScore !== null
-                      ? `${km.benefitAccuracyScore}%`
-                      : `${km.totalUsers}`
+                    ? dm.benefitAccuracyScore !== null
+                      ? `${dm.benefitAccuracyScore}%`
+                      : `${dm.totalUsers}`
                     : layer === 'lowongan'
-                      ? `${km.openJobsCount}`
-                      : `${km.totalUsers}`;
+                      ? `${dm.openJobsCount}`
+                      : `${dm.totalUsers}`;
                 return (
-                  <g key={kec.id} transform={`translate(${kec.cx}, ${kec.cy})`}>
+                  <g key={desa.id} transform={`translate(${desa.cx}, ${desa.cy})`}>
                     <circle
-                      r={10.5}
+                      r={6.5}
                       fill="var(--surface-card)"
                       fillOpacity="0.94"
                       stroke={
@@ -691,12 +738,13 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
                             ? '#D97706'
                             : 'var(--accent)'
                       }
-                      strokeWidth="1.5"
+                      strokeWidth="1.4"
+                      vectorEffect="non-scaling-stroke"
                     />
                     <text
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fontSize="8.5"
+                      fontSize="5.2"
                       fontWeight="700"
                       className="fill-[var(--ink-primary)] font-mono"
                     >
@@ -747,7 +795,7 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
                     className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)]/95 px-2.5 text-xs font-semibold text-[var(--ink-primary)] backdrop-blur-md hover:bg-[var(--surface-subtle)] whitespace-nowrap"
                   >
                     <RotateCcw className="h-3 w-3 text-[var(--accent)]" />
-                    <span>Semua Kabupaten</span>
+                    <span>Semua Banjarmangu</span>
                   </button>
                 )}
               </div>
@@ -756,7 +804,7 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
               {renderVillageSearchBox(true)}
             </div>
 
-            {/* Spacer letting the Banjarnegara GeoJSON map silhouette breathe clearly in the middle */}
+            {/* Spacer letting the Banjarmangu GeoJSON map silhouette breathe clearly in the middle */}
             <div className="hidden min-h-[84px] lg:block" aria-hidden="true" />
 
             {/* Compact Readout Card: Sebaran & Akurasi Manfaat */}
@@ -768,16 +816,18 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
                       ? `Sorotan · ${hoveredDesa.type} ${hoveredDesa.name}`
                       : hasFilterSelection
                         ? `Wilayah · ${activeMetrics.regionType} ${activeMetrics.regionName}`
-                        : 'Peta Sebaran Banjarnegara'}
+                        : 'Peta Sebaran Banjarmangu'}
                   </p>
                   <p className="truncate font-display text-sm font-bold text-[var(--ink-primary)]">
-                    {activeMetrics.regionType === 'Kabupaten'
-                      ? 'Kabupaten Banjarnegara'
-                      : `${activeMetrics.regionType} ${activeMetrics.regionName}${
-                          activeMetrics.kecamatanName
-                            ? `, Kec. ${activeMetrics.kecamatanName}`
-                            : ''
-                        }`}
+                    {activeMetrics.regionType === 'Kecamatan'
+                      ? `Kecamatan ${activeMetrics.regionName}`
+                      : activeMetrics.regionType === 'Kabupaten'
+                        ? 'Kecamatan Banjarmangu'
+                        : `${activeMetrics.regionType} ${activeMetrics.regionName}${
+                            activeMetrics.kecamatanName
+                              ? `, Kec. ${activeMetrics.kecamatanName}`
+                              : ''
+                          }`}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -832,7 +882,7 @@ export const BanjarnegaraImpactMap: React.FC<BaseProps> = ({
                 <span>
                   Klik atau cari desa ·{' '}
                   <strong className="text-[var(--ink-primary)] tabular-nums">
-                    {activeKecMetrics.length}/20 Kec.
+                    {activeBanjarmanguDesas.length}/{banjarmanguDesas.length} Desa
                   </strong>{' '}
                   aktif
                 </span>
