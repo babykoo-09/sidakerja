@@ -1,0 +1,6 @@
+{
+  "name": "SIDAKERJA — Sistem Informasi & Data Ketenagakerjaan Desa",
+  "description": "Sistem Informasi & Data Ketenagakerjaan Desa Sijenggung, Kec. Banjarmangu, Kab. Banjarnegara — bursa kerja lokal, profil warga & mitra usaha, serta pemantauan perangkat desa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

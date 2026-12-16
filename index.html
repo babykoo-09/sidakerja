@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>SIDAKERJA — Sistem Informasi & Data Ketenagakerjaan Desa</title>
+    <meta
+      name="description"
+      content="Sistem Informasi & Data Ketenagakerjaan Desa Sijenggung, Kec. Banjarmangu, Kab. Banjarnegara — bursa kerja lokal, profil warga & mitra usaha, serta pemantauan perangkat desa."
+    />
+    <meta property="og:title" content="SIDAKERJA — Sistem Informasi & Data Ketenagakerjaan Desa" />
+    <meta
+      property="og:description"
+      content="Sistem Informasi & Data Ketenagakerjaan Desa Sijenggung, Kec. Banjarmangu, Kab. Banjarnegara — bursa kerja lokal, profil warga & mitra usaha, serta pemantauan perangkat desa."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0066FF" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="SIDAKERJA" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/images/favicon-sidakerja.png" />
+    <link rel="shortcut icon" href="/images/favicon-sidakerja.png" />
+    <script>
+      window.__sidakerjaDeferredPrompt = null;
+      window.__sidakerjaInstalled = false;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__sidakerjaDeferredPrompt = e;
+        window.dispatchEvent(new Event('sidakerja:pwa-prompt-ready'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__sidakerjaDeferredPrompt = null;
+        window.__sidakerjaInstalled = true;
+        window.dispatchEvent(new Event('sidakerja:pwa-installed'));
+      });
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F7F8FA] text-[#1A1A1A] antialiased selection:bg-[#0066FF]/15 selection:text-[#0047B3] dark:bg-[#0E0F12] dark:text-[#F3F4F6] dark:selection:bg-[#2E82FF]/25 dark:selection:text-[#93C5FD]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
